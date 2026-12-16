@@ -1,0 +1,18 @@
+# macOS
+.DS_Store
+
+# Swift
+.build/
+.swiftpm/
+
+# Built app, release packages and generated icon set
+/Exploding Fist.app/
+dist/
+assets/AppIcon.icns
+
+# Local read-only reference clones (documented in REFERENCE/PROVENANCE.md)
+REFERENCE/wayoftheexplodingfist/
+REFERENCE/c64_games/
+
+# User guide PDF (built from docs/guide/)
+*_UserGuide.pdf

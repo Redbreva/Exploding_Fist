@@ -1,0 +1,62 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    name: Build & Publish macOS Release
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify tests pass
+        run: ./run_tests.sh
+
+      - name: Build release app bundle
+        run: ./bundle_app.sh
+
+      - name: Generate release User Guide PDF
+        run: |
+          brew install pango
+          export DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib"
+          python3 -m venv .pdf-venv
+          .pdf-venv/bin/pip install --upgrade pip
+          .pdf-venv/bin/pip install weasyprint markdown
+          .pdf-venv/bin/python3 docs/guide/build_ci_pdf.py
+          rm -rf .pdf-venv
+
+      - name: Package .dmg, .zip & SHA256SUMS
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          VERSION="${TAG#v}"
+          NAME="ExplodingFist-v${VERSION}-macOS-arm64"
+          BUILD_DIR="$HOME/Developer/Builds/ExplodingFist"
+          DIST="$BUILD_DIR/dist"
+          APP="$BUILD_DIR/Exploding Fist.app"
+          mkdir -p "$DIST"
+          STAGE="$(mktemp -d)"
+          mkdir -p "$STAGE/$NAME"
+          ditto --norsrc --noextattr "$APP" "$STAGE/$NAME/Exploding Fist.app"
+          cp "ExplodingFist_UserGuide.pdf" "$STAGE/$NAME/"
+          cp "ExplodingFist_UserGuide.pdf" "$DIST/ExplodingFist-v${VERSION}-UserGuide.pdf"
+          (cd "$STAGE" && ditto -c -k --norsrc --noextattr --keepParent "$NAME" "$DIST/${NAME}.zip")
+          ln -s /Applications "$STAGE/$NAME/Applications"
+          hdiutil create -volname "Exploding Fist ${VERSION}" -srcfolder "$STAGE/$NAME" -ov -format UDZO -fs HFS+ "$DIST/${NAME}.dmg"
+          rm -rf "$STAGE"
+          (cd "$DIST" && shasum -a 256 "${NAME}.dmg" "${NAME}.zip" "ExplodingFist-v${VERSION}-UserGuide.pdf" > "SHA256SUMS-v${VERSION}.txt")
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          generate_release_notes: true
+          files: |
+            ~/Developer/Builds/ExplodingFist/dist/*.dmg
+            ~/Developer/Builds/ExplodingFist/dist/*.zip
+            ~/Developer/Builds/ExplodingFist/dist/*.pdf
+            ~/Developer/Builds/ExplodingFist/dist/SHA256SUMS-*.txt
