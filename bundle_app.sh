@@ -20,7 +20,7 @@ if [[ ! -x "$BIN_PATH" ]]; then
 fi
 
 APP_NAME="Exploding Fist.app"
-VERSION="0.5.0"
+VERSION="1.0.0"
 BUILD_NUM="1"
 
 WORK="$(mktemp -d)"
@@ -29,6 +29,11 @@ mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
 cp "$BIN_PATH" "$APP/Contents/MacOS/ExplodingFistApp"
 chmod +x "$APP/Contents/MacOS/ExplodingFistApp"
+
+if [[ -d "Sources/ExplodingFistApp/Resources/HiRes" ]]; then
+    mkdir -p "$APP/Contents/Resources/HiRes"
+    cp -R Sources/ExplodingFistApp/Resources/HiRes/* "$APP/Contents/Resources/HiRes/"
+fi
 
 mkdir -p assets
 if [[ ! -f "assets/AppIcon.png" || "Sources/ExplodingFistApp/IconRenderer.swift" -nt "assets/AppIcon.png" || "$BIN_PATH" -nt "assets/AppIcon.png" ]]; then

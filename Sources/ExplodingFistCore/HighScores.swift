@@ -15,12 +15,24 @@ public struct HighScoreEntry: Codable, Equatable, Sendable {
 public struct GamePreferences: Codable, Equatable, Sendable {
     public var soundEnabled: Bool = true
     public var musicEnabled: Bool = true
-    public var displayMode: VisualDisplayMode = .classic1985
+    public var displayMode: VisualDisplayMode = .nextGen2027
     public var classicPalette: ClassicPaletteMode = .spectrumColor
+    public var hiresFXEnabled: Bool = true
     public var controlScheme: ControlScheme = .keyboard
     public var targetFPS: Int = 120
 
     public init() {}
+
+    public init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        soundEnabled = try c.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
+        musicEnabled = try c.decodeIfPresent(Bool.self, forKey: .musicEnabled) ?? true
+        displayMode = try c.decodeIfPresent(VisualDisplayMode.self, forKey: .displayMode) ?? .nextGen2027
+        classicPalette = try c.decodeIfPresent(ClassicPaletteMode.self, forKey: .classicPalette) ?? .spectrumColor
+        hiresFXEnabled = try c.decodeIfPresent(Bool.self, forKey: .hiresFXEnabled) ?? true
+        controlScheme = try c.decodeIfPresent(ControlScheme.self, forKey: .controlScheme) ?? .keyboard
+        targetFPS = try c.decodeIfPresent(Int.self, forKey: .targetFPS) ?? 120
+    }
 }
 
 /// Top-10 High Score table + single 1P/2P highs & preferences stored in Application Support.

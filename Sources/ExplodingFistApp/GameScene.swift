@@ -156,18 +156,19 @@ final class GameScene {
             StripKey(label: "F8", title: "CONTROL",
                      status: s.controlScheme.title,
                      state: s.controlScheme == .keyboard ? .normal : .on),
-            StripKey(label: "F9", title: "DISPLAY",
-                     status: s.classicPalette.title,
-                     state: s.classicPalette == .spectrumColor ? .normal : .on),
+            StripKey(label: "F9",
+                     title: s.displayMode == .nextGen2027 ? "FX" : "DISPLAY",
+                     status: s.displayMode == .nextGen2027 ? (s.hiresFXEnabled ? "FULL" : "CLEAN") : s.classicPalette.title,
+                     state: s.displayMode == .nextGen2027 ? (s.hiresFXEnabled ? .on : .normal) : (s.classicPalette == .spectrumColor ? .normal : .on)),
             StripKey(label: "F10", title: "FULL",
                      status: "SCREEN",
                      state: .normal),
             StripKey(label: "F11", title: "TITLE",
                      status: "",
                      state: onTitle ? .dim : .normal),
-            StripKey(label: "F12", title: "REMASTER",
-                     status: "V1.0",
-                     state: .dim)
+            StripKey(label: "F12", title: "GRAPHICS",
+                     status: s.displayMode == .nextGen2027 ? "HI-RES" : "1985 ZX",
+                     state: s.displayMode == .nextGen2027 ? .on : .normal)
         ]
     }
 

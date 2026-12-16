@@ -116,8 +116,10 @@ final class InputManager {
             k1.right = isDown(K.right, K.d)
             k1.fire = isDown(K.space, K.f) || leftShiftDown
         }
-        k1.aboutFacePressed = pressList.contains(K.e)
-        out.p1 = k1
+        k1.aboutFacePressed = isTwoPlayer
+            ? pressList.contains(K.e)
+            : (pressList.contains(K.e) || pressList.contains(K.q))
+        out.p1 = KeyboardChordStabilizer.p1.filter(k1)
 
         // 2. Player 2 Keyboard
         var k2 = FighterControlInput()

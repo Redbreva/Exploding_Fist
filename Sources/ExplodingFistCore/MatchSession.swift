@@ -65,6 +65,7 @@ public struct RenderSnapshot: Equatable, Sendable {
     public let padGlyphStyle: PadGlyphStyle
     public let displayMode: VisualDisplayMode
     public let classicPalette: ClassicPaletteMode
+    public let hiresFXEnabled: Bool
     public let soundEnabled: Bool
     public let musicEnabled: Bool
     public let fighter0: RenderFighterSnapshot
@@ -147,6 +148,11 @@ public final class MatchSession {
     public var classicPalette: ClassicPaletteMode {
         get { scoreStore.preferences.classicPalette }
         set { scoreStore.preferences.classicPalette = newValue; scoreStore.save() }
+    }
+
+    public var hiresFXEnabled: Bool {
+        get { scoreStore.preferences.hiresFXEnabled }
+        set { scoreStore.preferences.hiresFXEnabled = newValue; scoreStore.save() }
     }
 
     public var controlScheme: ControlScheme {
@@ -296,15 +302,18 @@ public final class MatchSession {
             let all = ControlScheme.allCases
             let idx = all.firstIndex(of: controlScheme) ?? 0
             controlScheme = all[(idx + 1) % all.count]
-        case 9: // Classic ZX Spectrum Color / B&W TV toggle (v0.5)
-            classicPalette = (classicPalette == .spectrumColor) ? .spectrumMono : .spectrumColor
+        case 9: // Classic ZX Color/B&W toggle OR Hi-Res Atmosphere/Pure toggle
+            if displayMode == .nextGen2027 {
+                hiresFXEnabled.toggle()
+            } else {
+                classicPalette = (classicPalette == .spectrumColor) ? .spectrumMono : .spectrumColor
+            }
         case 10: // Fullscreen
             return true
         case 11: // Title
             startDemoLoop()
-        case 12: // Remaster toggle (v0.5 notes v1.0 preview; keeps v0.5 in classic)
-            // Milestone 2 enables .nextGen2027 here; in v0.5 we stay in .classic1985 unless explicitly unlocked.
-            break
+        case 12: // Instant v0.5 Classic 1985 ZX Spectrum <-> v1.0 Hi-Res Remaster toggle
+            displayMode = (displayMode == .classic1985) ? .nextGen2027 : .classic1985
         default:
             break
         }
@@ -714,6 +723,7 @@ public final class MatchSession {
             padGlyphStyle: padGlyphStyle,
             displayMode: displayMode,
             classicPalette: classicPalette,
+            hiresFXEnabled: hiresFXEnabled,
             soundEnabled: soundEnabled,
             musicEnabled: musicEnabled,
             fighter0: RenderFighterSnapshot(

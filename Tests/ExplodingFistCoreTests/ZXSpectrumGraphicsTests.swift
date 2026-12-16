@@ -56,7 +56,9 @@ final class ZXSpectrumGraphicsTests: XCTestCase {
             XCTAssertEqual(rast.pixels.count, 256 * 192 * 4)
         }
 
-        session.handleFunctionKey(9)
+        _ = session.handleFunctionKey(12)
+        XCTAssertEqual(session.displayMode, .classic1985)
+        _ = session.handleFunctionKey(9)
         XCTAssertEqual(session.classicPalette, .spectrumMono)
         rast.render(snapshot: session.snapshot(alpha: 0))
         for i in stride(from: 0, to: rast.pixels.count, by: 4) {
@@ -70,9 +72,53 @@ final class ZXSpectrumGraphicsTests: XCTestCase {
         rast.render(snapshot: session.snapshot(alpha: 0))
 
         // Overlays
-        session.handleFunctionKey(5)
+        _ = session.handleFunctionKey(5)
         rast.render(snapshot: session.snapshot(alpha: 0))
-        session.handleFunctionKey(6)
+        _ = session.handleFunctionKey(6)
         rast.render(snapshot: session.snapshot(alpha: 0))
+    }
+
+    func testDisplayModeAndHiResFXToggles() {
+        let sessionA = MatchSession(store: HighScoreStore(loadFromDisk: false))
+        let sessionB = MatchSession(store: HighScoreStore(loadFromDisk: false))
+
+        XCTAssertEqual(sessionA.displayMode, .nextGen2027)
+        XCTAssertTrue(sessionA.hiresFXEnabled)
+
+        // F9 in Hi-Res toggles hiresFXEnabled without mutating classicPalette
+        let initialClassicPalette = sessionA.classicPalette
+        _ = sessionA.handleFunctionKey(9)
+        XCTAssertFalse(sessionA.hiresFXEnabled)
+        XCTAssertEqual(sessionA.classicPalette, initialClassicPalette)
+        _ = sessionA.handleFunctionKey(9)
+        XCTAssertTrue(sessionA.hiresFXEnabled)
+
+        // F12 toggles cleanly between .nextGen2027 and .classic1985
+        _ = sessionA.handleFunctionKey(12)
+        XCTAssertEqual(sessionA.displayMode, .classic1985)
+        _ = sessionA.handleFunctionKey(12)
+        XCTAssertEqual(sessionA.displayMode, .nextGen2027)
+
+        // Determinism parity: toggling display mode keeps 1985 simulation coordinates & frames identical
+        _ = sessionB.handleFunctionKey(12)
+        sessionA.startNewGame()
+        sessionB.startNewGame()
+        let script: [FighterControlInput] = [
+            FighterControlInput(right: true),
+            FighterControlInput(right: true, fire: true),
+            FighterControlInput(up: true, fire: true),
+            FighterControlInput(down: true, fire: true),
+        ]
+        for tick in 0..<80 {
+            let p1 = script[(tick / 20) % script.count]
+            sessionA.step(p1: p1, p2: .neutral)
+            sessionB.step(p1: p1, p2: .neutral)
+        }
+        let snapA = sessionA.snapshot(alpha: 0)
+        let snapB = sessionB.snapshot(alpha: 0)
+        XCTAssertEqual(snapA.displayMode, .nextGen2027)
+        XCTAssertEqual(snapB.displayMode, .classic1985)
+        XCTAssertEqual(snapA.fighter0, snapB.fighter0)
+        XCTAssertEqual(snapA.fighter1, snapB.fighter1)
     }
 }

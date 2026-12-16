@@ -24,6 +24,7 @@ final class Renderer {
     private var library: MTLLibrary!
 
     private var retroRenderer: Retro1985Renderer!
+    private var nextGenRenderer: NextGen2027Renderer?
 
     private let maxInstances = 4096
     private var instanceBuffers: [MTLBuffer] = []
@@ -92,6 +93,7 @@ final class Renderer {
             return nil
         }
         self.retroRenderer = retro
+        self.nextGenRenderer = NextGen2027Renderer(device: device, library: library, outputFormat: outputFormat, linearSampler: linearClamp)
     }
 
     func render(snapshot: RenderSnapshot, picturePx: SIMD4<Float>, overlay: [SpriteInstance],
@@ -123,7 +125,11 @@ final class Renderer {
             enc.setScissorRect(MTLScissorRect(x: max(0, Int(px)), y: max(0, Int(py)),
                                              width: min(target.width - max(0, Int(px)), Int(pw)),
                                              height: min(target.height - max(0, Int(py)), Int(ph))))
-            retroRenderer.renderPicture(snapshot: snapshot, picturePx: picturePx, to: target, commandBuffer: cb, encoder: enc)
+            if snapshot.displayMode == .nextGen2027, let nextGen = nextGenRenderer {
+                nextGen.renderPicture(snapshot: snapshot, picturePx: picturePx, to: target, commandBuffer: cb, encoder: enc)
+            } else {
+                retroRenderer.renderPicture(snapshot: snapshot, picturePx: picturePx, to: target, commandBuffer: cb, encoder: enc)
+            }
         }
 
         // 2. Composite BBC function-key strip over full target

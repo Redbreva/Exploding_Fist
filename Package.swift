@@ -19,6 +19,9 @@ let package = Package(
             name: "ExplodingFistApp",
             dependencies: ["ExplodingFistCore"],
             path: "Sources/ExplodingFistApp",
+            resources: [
+                .copy("Resources/HiRes")
+            ],
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("Metal"),

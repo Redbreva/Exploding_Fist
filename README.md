@@ -1,68 +1,77 @@
-# The Way of the Exploding Fist (macOS Native Edition) — v0.5
+# The Way of the Exploding Fist — macOS Remaster (`v1.0`)
 
-A faithful, standalone native macOS recreation of the 1985 martial arts classic **The Way of the Exploding Fist** (Melbourne House / Beam Software) — built in pure Swift with **AppKit**, **Metal**, **AVFoundation**, **GameController**, and **CoreHaptics** with zero external dependencies.
+A native Apple Silicon Swift + Metal recreation and hand-illustrated **Hi-Res Remaster** of Beam Software's 1985 martial arts classic **The Way of the Exploding Fist**, sharing a deterministic 50 Hz PAL combat simulation with instant runtime switching (`F12`) between **Hi-Res (`v1.0`)** and **Classic 1985 ZX Spectrum (`v0.5`)** modes.
 
-**Milestone 1 (`v0.5`)** delivers a deterministic **50 Hz PAL** recreation of the 1985 simulation driven directly from open-source reverse-engineered disassemblies ([`pobtastic/wayoftheexplodingfist`](https://github.com/pobtastic/wayoftheexplodingfist) and [`henols/c64_games`](https://github.com/henols/c64_games)), wrapped in the standardized **4:3 picture + clickable BBC `F1`–`F12` function-key strip**, strict aspect-locked resizing, crisp nearest-neighbor scaling, and Neil Brennan's *Dance of the Yao People* 3-voice chiptune synthesizer.
+[![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](https://github.com/Redbreva/Exploding_Fist)
+[![Swift 5.10 / Metal](https://img.shields.io/badge/Swift%205.10-Metal-orange)](#architecture)
+[![Releases](https://img.shields.io/github/v/release/Redbreva/Exploding_Fist?include_prereleases)](https://github.com/Redbreva/Exploding_Fist/releases)
 
-*(Milestone 2 — `v1.0` — will unlock the instant `F12` toggle into a 2027 PS5-caliber Metal HDR remaster.)*
+| | |
+|---|---|
+| ![Hi-Res Title Screen](docs/00_hires_title.png) | ![Great Buddha Temple](docs/01_hires_bg1_buddha.png) |
+| ![Mt. Fuji & Pagoda Bridge](docs/02_hires_bg2_fuji.png) | ![Dojo Courtyard](docs/03_hires_bg3_dojo.png) |
 
-## Gallery
+---
 
-| 1985 ZX Spectrum Loading Screen | Great Buddha Temple (BG 1) | Mount Fuji & Red Torii (BG 2) |
+## Key Features (`v1.0`)
+
+- **Hand-Illustrated Colored-Pencil Hi-Res Remaster:**
+  - Dedicated illustrated backdrops (`Great Buddha Temple`, `Pagoda Bridge / Mount Fuji`, `Indoor Dojo`), painted title artwork, and green-screen-isolated **59-pose P1 Charcoal-Black Gi** and **P2 Cream-White Gi** fighter atlases plus the **Charging Bull** bonus sprites.
+  - Real-time Metal stage atmosphere (`F9` toggle `FX FULL` / `FX CLEAN`): dynamic contact shadows, drifting sakura blossoms, animated pond ripples, dojo paper-lantern glow & sunbeams, brush-ink strike shockwaves, and cached Japanese-parchment HUD & overlays.
+- **Instant Runtime Mode Toggle (`F12`):**
+  - Switch seamlessly mid-bout between **Hi-Res (`v1.0`)** and **Classic 1985 ZX Spectrum (`v0.5`)** (`ZX COLOR` / `ZX B&W` via `F9`) with a smooth **50 ms audio crossfade** and **zero simulation drift** — hitboxes, frame timings, AI, and Yin-Yang scoring are 100% shared.
+- **Cinema-Grade Orchestrated Audio & Spatial Foley:**
+  - Stereo acoustic arrangement of Neil Brennan's *Dance of the Yao People* (bamboo flute/erhu lead, plucked guzheng/koto counter-melody, low strings & taiko pulse, hall early reflections) driven directly by the authentic 50 Hz PAL `MusicScoreData` score.
+  - Stereo-panned Foley synced to fighter world X: attack swishes, heavy *ippon* impacts, forearm blocks, vocal *kiai* shouts, tatami footsteps, bronze temple gong, judge clapper chimes, and charging bull hoofbeats.
+- **Responsive Dual Input + Keyboard Chord Stabilization:**
+  - All **18 classic martial arts moves**, directional auto-blocking, `Q`/`E` 180° spin-turn in 1P, and the Charging Bull bonus round.
+  - **40 ms (`~2 PAL tick`) keyboard onset coalescing** (`KeyboardChordStabilizer`) so staggered diagonal + fire presses register reliably without lagging held inputs.
+  - Plug-and-play **Xbox & PlayStation DualSense/DualShock** support with 8-way analog sector quantization (`0.30` deadzone + `6°` hysteresis), automatic controller glyph switching, and impact haptics.
+- **Signature BBC Micro `F1`–`F12` Strip & Locked 4:3 Window:**
+  - Aspect-locked `1024×832` frame (`1024×768` combat arena + 12-key BBC Micro function bar) plus full-screen mode (`F10`).
+
+| | |
+|---|---|
+| ![Charging Bull Bonus](docs/04_hires_bull_bonus.png) | ![Classic 1985 ZX Mode via F12](docs/07_classic_1985_f12.png) |
+| ![Grand Master Hall of Fame](docs/05_hires_high_scores.png) | ![18-Move Controls Scroll](docs/06_hires_controls.png) |
+
+---
+
+## Function Key Bar (`F1`–`F12`)
+
+| Key | Label | Behaviour |
 |---|---|---|
-| ![Loading Screen](docs/00_zx_loading_screen.png) | ![Buddha Temple](docs/01_zx_bg1_buddha_combat.png) | ![Mt Fuji](docs/02_zx_bg2_fuji_torii_combat.png) |
+| `F1` | `PLAY` / `RESUME` | Start 1P Career / 2P Versus match, or resume from pause |
+| `F2` | `PAUSE` | Pause / unpause current bout |
+| `F3` | `SOUND` | Toggle Foley sound effects on / off |
+| `F4` | `MUSIC` | Toggle music playback on / off |
+| `F5` | `SCORES` | Show / hide the Top 10 Hall of Fame overlay |
+| `F6` | `CONTROLS` | Show / hide the 18-Move Martial Arts Scroll overlay |
+| `F7` | `PLAYERS` | Cycle `1P CARE` (Career) ↔ `2P VS` on the title screen |
+| `F8` | `CONTROL` | Cycle `KEYS` ↔ `JOY` ↔ `2P PAD` |
+| `F9` | `FX` / `DISPLAY` | In Hi-Res: toggle `FX FULL` / `CLEAN`; in Classic: toggle `ZX COLOR` / `ZX B&W` |
+| `F10` | `FULL SCREEN` | Enter / exit macOS full-screen mode |
+| `F11` | `TITLE` | Return to the title attract loop |
+| `F12` | `GRAPHICS` | Instant runtime toggle: `HI-RES` (`v1.0`) ↔ `1985 ZX` (`v0.5`) |
 
-| Indoor Dojo (BG 3) | Charging Bull Bonus Round | Hall of Masters (`F5`) |
-|---|---|---|
-| ![Indoor Dojo](docs/03_zx_bg3_dojo_combat.png) | ![Bull Bonus](docs/04_zx_bull_bonus.png) | ![High Scores](docs/05_zx_high_scores.png) |
+See [CONTROLS.md](CONTROLS.md) for the complete 18-move keyboard and gamepad reference.
 
-| 18-Move Controls (`F6`) |
-|---|
-| ![Controls](docs/06_zx_controls.png) |
+---
 
-## Downloads
+## Building & Testing
 
-| Release | What | Files |
-|---|---|---|
-| **v0.5** | Period-Accurate 1985 macOS App + User Guide | `ExplodingFist-v0.5-macOS-arm64.dmg` / `.zip` |
-
-Downloads are attached to the [Releases](../../releases) page (requires macOS 14 or later on Apple Silicon). The app is ad-hoc signed rather than notarised: on first launch, right-click **Exploding Fist.app** and choose **Open** (or allow it in **System Settings › Privacy & Security**).
-
-## Key Features (`v0.5`)
-
-- **Authoritative 50 Hz PAL Simulation**: Ported from Beam Software's v2 tables (`hit_zone_tables`, `anim_scripts`, `ai_tables`, `bull_round`) with exact move return flags, facing-mirrored X limits, hit-freeze frames, and clash priority.
-- **All 18 Classic Martial Arts Moves**: High/Mid/Low punches and kicks, forward & back foot sweeps, flying jump kick, roundhouse behind, back kick (`About Turn -> Back Kick` plus mid-spin 180° face-flip cancel), somersaults, crouch low punch, and automatic directional high/low guard.
-- **Authentic *Shobu Nihon Kumite* Scoring**: Seated robed referee with White/Red decision flags, half (*waza-ari*) and full (*ippon*) Yin-Yang tally, 30-second bout timer (+100 pts/sec time bonus), **Novice → 10th Dan** career ladder, **Charging Bull** bonus round (`+3000` stop / `+500` clean dodge), and **2-Player Local Versus** across 4 classic stages (*Dojo Courtyard*, *Pagoda Bridge*, *Mount Fuji Vista*, *Great Buddha Temple*).
-- **Authentic 1985 ZX Spectrum `256 × 192` ULA Graphics & Audio**: Extracted directly from the `wotef.skool` Z80 disassembly (`tools/extract_zx_assets.py`), featuring the iconic Melbourne House loading screen, all 3 classic ZX Spectrum backdrops (*Great Buddha Temple*, *Mount Fuji & Red Torii Pagoda*, *Indoor Dojo*), all 59 original fighter animation frames with authentic Player 2 cross-hatch gi shading, Sinclair 48K ROM typography, Yin-Yang icons, and Beam Software's Charging Bull frames rendered with exact 4× nearest-neighbor scaling (`ZX COLOR` / `ZX B&W` toggle via `F9`) — paired with a lock-free 3-voice synthesizer playing Tunes 1–4 of *Dance of the Yao People* and 1985 combat SFX.
-- **BBC Frame & Plug-and-Play Controllers**: Strictly aspect-locked `1024 × 832` window (`min 640 × 520`), black-letterboxed Full Screen (`F10`), crimson-red bevelled `F1`–`F12` strip, 1P/2P keyboard, and automatic Xbox/DualSense glyph detection with 8-way analog stick hysteresis and `CoreHaptics` rumble.
-
-## Controls
-
-See [`CONTROLS.md`](CONTROLS.md) for the complete 18-move matrix, 1P/2P keyboard bindings, function-key strip, and Xbox/DualSense mappings.
-
-## User Guide
-
-The illustrated A4 PDF guide, `ExplodingFist_UserGuide.pdf`, is included inside the release downloads. Edit `docs/guide/ExplodingFist_UserGuide.md` and run `python3 docs/guide/build_guide.py` locally (`wordcraft-cli`) or `python3 docs/guide/build_ci_pdf.py` (used by GitHub Actions CI). `./package_release.sh 0.5` rebuilds it automatically.
-
-## Building, Testing & CI
-
-```zsh
+```bash
+# Run full deterministic simulation, collision, bull bonus & toggle unit tests
 ./run_tests.sh
+
+# Build native macOS Release app bundle at ~/Developer/Builds/ExplodingFist/Exploding Fist.app
 ./bundle_app.sh
-open ~/Developer/Builds/ExplodingFist/Exploding\ Fist.app
+
+# Package release .dmg, .zip, SHA256SUMS, and PDF user guide
+./package_release.sh 1.0
 ```
 
-Everything compiles outside iCloud Drive in `~/Developer/Builds/ExplodingFist/` (override with `EXPLODING_FIST_BUILD_DIR`). `./package_release.sh 0.5` produces `.dmg`, `.zip`, and `SHA256SUMS-v0.5.txt`. `ExplodingFistApp --trace` runs a deterministic 480-tick bout + bull bonus verification trace, and `ExplodingFistApp --snapshot <dir>` renders gallery PNGs headlessly.
-
-GitHub Actions workflows in `.github/workflows/` automatically run `swift test`, release bundling, and `--trace` determinism verification on every push/PR (`ci.yml`) and build + publish release archives and the PDF guide on version tags (`release.yml`).
-
-## Project Structure
-
-| Path | What |
-|---|---|
-| `Sources/ExplodingFistCore/` | Pure Swift 50 Hz PAL core & ZX Spectrum ULA rasterizer: `Constants.swift`, `MoveTable.swift`, `Fighter.swift`, `CombatResolver.swift`, `ScoringAndJudge.swift`, `OpponentAI.swift`, `BullBonusRound.swift`, `StageCatalog.swift`, `ZXSpectrumAssets.swift`, `ClassicArtData.swift`, `MusicScoreData.swift`, `HighScores.swift`, `MatchSession.swift`, `Trace.swift` |
-| `Sources/ExplodingFistApp/` | Native macOS host: `main.swift`, `BBCFrame.swift`, `Atlas.swift`, `Batch.swift`, `GameScene.swift`, `InputManager.swift`, `Renderer.swift`, `Retro1985Renderer.swift`, `Shaders.metal` (`Shaders.swift`), `AudioEngine.swift`, `ClassicAudioSynth.swift`, `IconRenderer.swift`, `Snapshot.swift` |
-| `Tests/ExplodingFistCoreTests/` | XCTest suite covering all 18 moves, 8-way analog quantizer, hitboxes/blocks, rank progression, Bull bonus, and deterministic checksums |
-| `REFERENCE/PROVENANCE.md` | Disassembly table provenance mapping Z80 & 6502 addresses to Swift modules |
-| `.github/workflows/` | Automated macOS `ci.yml` and tag-triggered `release.yml` workflows |
-| `docs/` | 1024-px gallery screenshots & `guide/` (`ExplodingFist_UserGuide.md`, `build_guide.py`, `build_ci_pdf.py`) |
+CLI diagnostic flags supported by `ExplodingFistApp`:
+- `--trace` — Runs deterministic simulation checksum verification (`TRACE OK`).
+- `--snapshot <dir>` — Renders 8 gallery PNGs at `2048×1664` and prints a 120-frame Hi-Res GPU timing benchmark.
+- `--icon <path>` — Renders the `1024×1024` macOS app icon PNG.

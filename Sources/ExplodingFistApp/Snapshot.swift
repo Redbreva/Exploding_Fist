@@ -54,52 +54,74 @@ enum Snapshot {
             print("wrote \(url.path)")
         }
 
-        // 00: Authentic 1985 ZX Spectrum Loading Screen (0.5s)
+        // 00: Hi-Res Title Attract screen
         scene.debugPump(p1: .neutral, seconds: 0.5)
-        shoot("00_zx_loading_screen")
+        shoot("00_hires_title")
 
         // 01: BG 1 Great Buddha combat + Yin-Yangs + HUD
         scene.session.startNewGame()
         scene.session.debugSelectStage(.greatBuddha)
         scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.75)
         scene.debugPump(p1: FighterControlInput(right: true, fire: true), seconds: 0.16)
-        shoot("01_zx_bg1_buddha_combat")
+        shoot("01_hires_bg1_buddha")
 
-        // 02: BG 2 Pagoda, Red Torii & Mt Fuji + P1 flying kick vs P2 cross-hatch
+        // 02: BG 2 Pagoda, Red Torii & Mt Fuji + P1 flying kick vs P2
         scene.session.startNewGame()
         scene.session.debugSelectStage(.pagodaBridge)
         scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.65)
         scene.debugPump(p1: FighterControlInput(up: true, fire: true), seconds: 0.44)
-        shoot("02_zx_bg2_fuji_torii_combat")
+        shoot("02_hires_bg2_fuji")
 
         // 03: BG 3 Indoor Dojo combat
         scene.session.startNewGame()
         scene.session.debugSelectStage(.dojoCourtyard)
         scene.debugPump(p1: FighterControlInput(up: true, right: true), seconds: 1.8)
-        shoot("03_zx_bg3_dojo_combat")
+        shoot("03_hires_bg3_dojo")
 
         // 04: Charging Bull Bonus Round on BG 1
         scene.session.startBullBonusDirect(atRank: 3)
         scene.debugPump(p1: .neutral, seconds: 1.35)
-        shoot("04_zx_bull_bonus")
+        shoot("04_hires_bull_bonus")
 
-        // 05: High Scores overlay
+        // 05: High Scores overlay (Japanese parchment card)
         scene.pressKey(11)
         scene.pressKey(5)
-        shoot("05_zx_high_scores")
+        shoot("05_hires_high_scores")
         scene.pressKey(5)
 
         // 06: Controls overlay
         scene.pressKey(6)
-        shoot("06_zx_controls")
+        shoot("06_hires_controls")
         scene.pressKey(6)
 
-        // 07: ZX B&W TV mode
+        // 07: Classic 1985 ZX Spectrum mode via F12 toggle
         scene.session.startNewGame()
         scene.session.debugSelectStage(.pagodaBridge)
-        scene.pressKey(9)
-        scene.debugPump(p1: FighterControlInput(down: true, fire: true), seconds: 1.75)
-        shoot("07_zx_bw_tv")
-        scene.pressKey(9)
+        scene.pressKey(12)
+        scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.65)
+        scene.debugPump(p1: FighterControlInput(up: true, fire: true), seconds: 0.44)
+        shoot("07_classic_1985_f12")
+        scene.pressKey(12)
+
+        // 120-frame Hi-Res Apple Silicon GPU frame-pacing benchmark
+        let benchDesc = MTLTextureDescriptor.texture2DDescriptor(
+            pixelFormat: renderer.outputFormat, width: px.w, height: px.h, mipmapped: false)
+        benchDesc.usage = [.renderTarget, .shaderRead]
+        benchDesc.storageMode = .private
+        if let benchTex = device.makeTexture(descriptor: benchDesc) {
+            scene.session.startNewGame()
+            scene.session.debugSelectStage(.pagodaBridge)
+            let start = CACurrentMediaTime()
+            for _ in 0..<120 {
+                scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.0 / 60.0)
+                if let cb = renderer.queue.makeCommandBuffer() {
+                    scene.buildAndRender(picturePx: picturePx, to: benchTex, commandBuffer: cb)
+                    cb.commit()
+                    cb.waitUntilCompleted()
+                }
+            }
+            let elapsedMs = (CACurrentMediaTime() - start) * 1000.0
+            print(String(format: "hires 120-frame avg: %.3f ms/frame", elapsedMs / 120.0))
+        }
     }
 }
