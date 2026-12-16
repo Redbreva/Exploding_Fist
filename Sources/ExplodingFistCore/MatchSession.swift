@@ -220,6 +220,10 @@ public final class MatchSession {
         phaseTimer = 90
     }
 
+    public func debugSelectStage(_ stage: StageID) {
+        stageCounter = stage.rawValue
+    }
+
     private func startNextBout() {
         scoring.resetForBout()
         if isTwoPlayer {
@@ -292,8 +296,8 @@ public final class MatchSession {
             let all = ControlScheme.allCases
             let idx = all.firstIndex(of: controlScheme) ?? 0
             controlScheme = all[(idx + 1) % all.count]
-        case 9: // Classic palette C64 / Spectrum (v0.5)
-            classicPalette = (classicPalette == .c64) ? .spectrum : .c64
+        case 9: // Classic ZX Spectrum Color / B&W TV toggle (v0.5)
+            classicPalette = (classicPalette == .spectrumColor) ? .spectrumMono : .spectrumColor
         case 10: // Fullscreen
             return true
         case 11: // Title

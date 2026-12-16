@@ -1,10 +1,11 @@
 import AppKit
 import CoreGraphics
+import ExplodingFistCore
 import ImageIO
 import UniformTypeIdentifiers
 
-/// Procedural 1024×1024 macOS app icon for `v0.5`: crisp 1985 Yin-Yang crest + iconic karate silhouette
-/// in C64 indigo/gold framing. (Updated in Milestone 2 for the 2027 photorealistic icon.)
+/// Procedural 1024×1024 macOS app icon for `v0.5`: authentic 1985 ZX Spectrum colour identity,
+/// Sinclair diagonal rainbow stripe, Yin-Yang crest, and pixel-accurate `Frame 10` flying kick silhouette.
 enum IconRenderer {
     static func write(to path: String) {
         let size = 1024
@@ -19,66 +20,80 @@ enum IconRenderer {
         ctx.addPath(pathMask)
         ctx.clip()
 
-        // C64 Indigo -> Sunset Crimson gradient backdrop
-        let grad = CGGradient(colorsSpace: cs, colors: [
-            CGColor(red: 0.14, green: 0.10, blue: 0.34, alpha: 1),
-            CGColor(red: 0.42, green: 0.22, blue: 0.56, alpha: 1),
-            CGColor(red: 0.72, green: 0.24, blue: 0.18, alpha: 1)
-        ] as CFArray, locations: [0.0, 0.58, 1.0])!
-        ctx.drawLinearGradient(grad, start: CGPoint(x: 512, y: 1024), end: CGPoint(x: 512, y: 0), options: [])
+        // Classic Spectrum sky-cyan upper backdrop + warm yellow floor band
+        ctx.setFillColor(CGColor(red: 0.0, green: 0.92, blue: 0.95, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 240, width: size, height: size - 240))
+        ctx.setFillColor(CGColor(red: 1.0, green: 0.94, blue: 0.0, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 0, width: size, height: 240))
+        ctx.setFillColor(CGColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 1))
+        ctx.fill(CGRect(x: 0, y: 234, width: size, height: 14))
 
-        // Rising Sun / Yin-Yang Halo
-        let cx: CGFloat = 512, cy: CGFloat = 540, r: CGFloat = 310
-        ctx.setFillColor(CGColor(red: 0.94, green: 0.80, blue: 0.32, alpha: 1))
-        ctx.fillEllipse(in: CGRect(x: cx - r - 12, y: cy - r - 12, width: (r + 12) * 2, height: (r + 12) * 2))
+        // Classic Sinclair ZX Spectrum 4 diagonal colour stripes in top-right corner
+        let stripeColors: [CGColor] = [
+            CGColor(red: 1.0, green: 0.0, blue: 0.0, alpha: 1),
+            CGColor(red: 1.0, green: 1.0, blue: 0.0, alpha: 1),
+            CGColor(red: 0.0, green: 0.92, blue: 0.0, alpha: 1),
+            CGColor(red: 0.0, green: 0.35, blue: 1.0, alpha: 1)
+        ]
+        for (i, col) in stripeColors.enumerated() {
+            let offset = CGFloat(i) * 44
+            let p = CGMutablePath()
+            p.move(to: CGPoint(x: 680 + offset, y: 1024))
+            p.addLine(to: CGPoint(x: 724 + offset, y: 1024))
+            p.addLine(to: CGPoint(x: 1024, y: 724 - offset))
+            p.addLine(to: CGPoint(x: 1024, y: 680 - offset))
+            p.closeSubpath()
+            ctx.setFillColor(col)
+            ctx.addPath(p)
+            ctx.fillPath()
+        }
 
-        // White left half + Obsidian right half of Yin-Yang
+        // Crisp Yin-Yang disc backdrop
+        let cx: CGFloat = 512, cy: CGFloat = 560, r: CGFloat = 310
         ctx.saveGState()
         ctx.addEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
         ctx.clip()
-        ctx.setFillColor(CGColor(red: 0.08, green: 0.08, blue: 0.11, alpha: 1))
+        ctx.setFillColor(CGColor(red: 0.12, green: 0.12, blue: 0.14, alpha: 1))
         ctx.fill(CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
-        ctx.setFillColor(CGColor(red: 0.96, green: 0.95, blue: 0.91, alpha: 1))
+        ctx.setFillColor(CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 1))
         ctx.fill(CGRect(x: cx - r, y: cy - r, width: r, height: r * 2))
         ctx.fillEllipse(in: CGRect(x: cx - r / 2, y: cy, width: r, height: r))
-        ctx.setFillColor(CGColor(red: 0.08, green: 0.08, blue: 0.11, alpha: 1))
+        ctx.setFillColor(CGColor(red: 0.12, green: 0.12, blue: 0.14, alpha: 1))
         ctx.fillEllipse(in: CGRect(x: cx - r / 2, y: cy - r, width: r, height: r))
-        // Dots
-        ctx.setFillColor(CGColor(red: 0.08, green: 0.08, blue: 0.11, alpha: 1))
         ctx.fillEllipse(in: CGRect(x: cx - 34, y: cy + r / 2 - 34, width: 68, height: 68))
-        ctx.setFillColor(CGColor(red: 0.96, green: 0.95, blue: 0.91, alpha: 1))
+        ctx.setFillColor(CGColor(red: 1.0, green: 1.0, blue: 1.0, alpha: 1))
         ctx.fillEllipse(in: CGRect(x: cx - 34, y: cy - r / 2 - 34, width: 68, height: 68))
         ctx.restoreGState()
 
-        // Bold dynamic Exploding Fist silhouette overlay
-        ctx.setFillColor(CGColor(red: 0.78, green: 0.15, blue: 0.14, alpha: 0.96))
-        ctx.setStrokeColor(CGColor(red: 0.98, green: 0.88, blue: 0.44, alpha: 1))
+        ctx.setStrokeColor(CGColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 1))
         ctx.setLineWidth(14)
+        ctx.strokeEllipse(in: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2))
 
-        // Striking flying kick silhouette across center
-        let sil = CGMutablePath()
-        sil.move(to: CGPoint(x: 240, y: 310))
-        sil.addLine(to: CGPoint(x: 430, y: 455))
-        sil.addLine(to: CGPoint(x: 810, y: 550)) // Extended kick foot
-        sil.addLine(to: CGPoint(x: 790, y: 615))
-        sil.addLine(to: CGPoint(x: 470, y: 540))
-        sil.addLine(to: CGPoint(x: 410, y: 685)) // Head/shoulder
-        sil.addLine(to: CGPoint(x: 320, y: 645))
-        sil.addLine(to: CGPoint(x: 350, y: 510))
-        sil.addLine(to: CGPoint(x: 195, y: 365))
-        sil.closeSubpath()
-        ctx.addPath(sil)
-        ctx.drawPath(using: .fillStroke)
+        // Stamp authentic ZX Spectrum Frame 10 (Flying Kick) scaled cleanly 12x as red/black pixel art
+        let frame = ZXSpectrumAssets.fighterFrames[10]
+        let pxScale: CGFloat = 12.0
+        let ox: CGFloat = 185
+        let topY: CGFloat = 910
+        ctx.setFillColor(CGColor(red: 0.84, green: 0.06, blue: 0.08, alpha: 1))
+        for piece in frame.pieces where piece.pieceY != 0xFF {
+            for (li, line) in piece.scanlines.enumerated() {
+                let sy = piece.pieceY + li
+                for (bi, byte) in line.bytes.enumerated() {
+                    let bx = (line.indent + bi) * 8
+                    for bit in 0..<8 {
+                        if (byte & UInt8(0x80 >> bit)) != 0 {
+                            let rx = ox + CGFloat(bx + bit) * pxScale
+                            let ry = topY - CGFloat(sy + 1) * pxScale
+                            ctx.fill(CGRect(x: rx, y: ry, width: pxScale, height: pxScale))
+                        }
+                    }
+                }
+            }
+        }
 
-        // Golden floor band at bottom
-        ctx.setFillColor(CGColor(red: 0.72, green: 0.78, blue: 0.44, alpha: 1))
-        ctx.fill(CGRect(x: 0, y: 0, width: size, height: 150))
-        ctx.setFillColor(CGColor(red: 0.08, green: 0.08, blue: 0.11, alpha: 1))
-        ctx.fill(CGRect(x: 0, y: 144, width: size, height: 12))
-
-        // Crisp border rim
-        ctx.setStrokeColor(CGColor(red: 0.94, green: 0.80, blue: 0.32, alpha: 1))
-        ctx.setLineWidth(20)
+        // Crisp black outer rim
+        ctx.setStrokeColor(CGColor(red: 0.0, green: 0.0, blue: 0.0, alpha: 1))
+        ctx.setLineWidth(24)
         ctx.addPath(pathMask)
         ctx.strokePath()
 

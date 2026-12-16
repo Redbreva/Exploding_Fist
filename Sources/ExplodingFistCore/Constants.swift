@@ -5,9 +5,9 @@ public enum FistConstants {
     public static let palTickRate: Double = 50.0
     public static let palTickDuration: Double = 1.0 / 50.0
 
-    /// Classic logical picture dimensions (4:3 picture inside the 1024x832 BBC frame).
-    public static let classicWidth = 320
-    public static let classicHeight = 200
+    /// Classic logical picture dimensions (`256x192` ZX Spectrum 4:3 picture inside `1024x832` BBC frame).
+    public static let classicWidth = 256
+    public static let classicHeight = 192
     public static let pictureWidth = 1024.0
     public static let pictureHeight = 768.0
 
@@ -89,13 +89,13 @@ public enum GameEvent: Equatable, Sendable {
     case controllerRumble(playerIndex: Int, low: Float, high: Float, ms: Int)
 }
 
-/// 1985 palette selection in Classic mode (`F9`).
+/// 1985 ZX Spectrum display mode selection (`F9`).
 public enum ClassicPaletteMode: Int, CaseIterable, Codable, Sendable {
-    case c64 = 0
-    case spectrum = 1
+    case spectrumColor = 0
+    case spectrumMono = 1
 
     public var title: String {
-        self == .c64 ? "C64" : "SPECTRUM"
+        self == .spectrumColor ? "ZX COLOR" : "ZX B&W"
     }
 }
 

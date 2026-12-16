@@ -2,8 +2,8 @@ import ExplodingFistCore
 import Metal
 import simd
 
-/// Period-accurate 1985 renderer (`v0.5`): rasterizes `320 × 200` RGBA into an `MTLTexture`
-/// and blits with crisp nearest-neighbor scaling inside the 4:3 picture viewport.
+/// Period-accurate 1985 ZX Spectrum ULA renderer (`v0.5`): rasterizes `256 × 192` RGBA into an `MTLTexture`
+/// and blits with exact integer 4× nearest-neighbor scaling inside the 4:3 picture viewport.
 final class Retro1985Renderer: GameRenderer {
     private let rasterizer = ClassicRasterizer()
     private let texture: MTLTexture

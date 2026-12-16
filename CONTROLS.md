@@ -59,7 +59,7 @@ Press the key directly (hold `fn` if macOS uses media keys) or click the crimson
 | `F6` | CONTROLS | Open / close 18-Move Controls Reference |
 | `F7` | PLAYERS | Switch `1P CAREER` vs. `2P VERSUS` (Title only) |
 | `F8` | CONTROL | Cycle `KEYS` / `JOY` / `2P PAD` |
-| `F9` | PALETTE | Switch 1985 palette between **C64** pastel and **ZX Spectrum** high-contrast |
+| `F9` | DISPLAY | Switch 1985 ZX Spectrum display between **ZX COLOR** (Sinclair 16-colour ULA) and **ZX B&W** |
 | `F10` | FULL SCRN | Toggle macOS Full Screen (`Ctrl+Cmd+F`) |
 | `F11` | TITLE | Return to Title / Attract demo |
 | `F12` | REMASTER | Reserved for Milestone 2 (`v1.0` 2027 Next-Gen Remaster toggle) |

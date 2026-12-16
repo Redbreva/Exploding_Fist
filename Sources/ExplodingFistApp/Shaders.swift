@@ -20,9 +20,7 @@ fragment float4 classicBlitFragment(FSOut in [[stage_in]],
                                     texture2d<float> classicTex [[texture(0)]],
                                     sampler nearestSampler [[sampler(0)]]) {
     float4 c = classicTex.sample(nearestSampler, in.uv);
-    // Slight CRT scanline micro-contrast while keeping hard nearest-neighbor pixel edges
-    float scan = 0.94 + 0.06 * sin(in.uv.y * 200.0 * 3.14159265 * 2.0);
-    return float4(c.rgb * scan, 1.0);
+    return float4(c.rgb, 1.0);
 }
 
 struct SpriteInst {

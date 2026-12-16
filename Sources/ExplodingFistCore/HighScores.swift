@@ -16,7 +16,7 @@ public struct GamePreferences: Codable, Equatable, Sendable {
     public var soundEnabled: Bool = true
     public var musicEnabled: Bool = true
     public var displayMode: VisualDisplayMode = .classic1985
-    public var classicPalette: ClassicPaletteMode = .c64
+    public var classicPalette: ClassicPaletteMode = .spectrumColor
     public var controlScheme: ControlScheme = .keyboard
     public var targetFPS: Int = 120
 

@@ -16,17 +16,24 @@ public enum StageID: Int, CaseIterable, Codable, Sendable {
         }
     }
 
-    /// Judge stand X (1985 units) matching `judge_x_by_scene`.
+    /// ZX Spectrum background index: 0 = Great Buddha, 1 = Mt Fuji & Pagoda, 2 = Indoor Dojo.
+    public var zxBackgroundIndex: Int {
+        switch self {
+        case .dojoCourtyard: return 2
+        case .pagodaBridge, .mountFuji: return 1
+        case .greatBuddha: return 0
+        }
+    }
+
+    /// Judge stand X (1985 units) matching the seated judge in each ZX Spectrum backdrop.
     public var judgeX: Int {
         switch self {
-        case .dojoCourtyard: return 137
-        case .pagodaBridge: return 144
-        case .mountFuji: return 44
-        case .greatBuddha: return 35
+        case .dojoCourtyard, .greatBuddha: return 35
+        case .pagodaBridge, .mountFuji: return 144
         }
     }
 
     public var judgeOnRight: Bool {
-        self == .dojoCourtyard || self == .pagodaBridge
+        self == .pagodaBridge || self == .mountFuji
     }
 }

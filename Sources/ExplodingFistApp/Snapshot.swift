@@ -54,39 +54,52 @@ enum Snapshot {
             print("wrote \(url.path)")
         }
 
-        // 00: Title / Attract Demo (C64 palette)
-        scene.debugPump(p1: .neutral, seconds: 2.0)
-        shoot("00_title_c64")
+        // 00: Authentic 1985 ZX Spectrum Loading Screen (0.5s)
+        scene.debugPump(p1: .neutral, seconds: 0.5)
+        shoot("00_zx_loading_screen")
 
-        // 01: High Scores overlay
-        scene.pressKey(5)
-        shoot("01_high_scores")
-        scene.pressKey(5)
-
-        // 02: Controls overlay
-        scene.pressKey(6)
-        shoot("02_controls")
-        scene.pressKey(6)
-
-        // 03: Active 1P Combat (C64 Dojo)
+        // 01: BG 1 Great Buddha combat + Yin-Yangs + HUD
         scene.session.startNewGame()
-        scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.7)
+        scene.session.debugSelectStage(.greatBuddha)
+        scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.75)
+        scene.debugPump(p1: FighterControlInput(right: true, fire: true), seconds: 0.16)
+        shoot("01_zx_bg1_buddha_combat")
+
+        // 02: BG 2 Pagoda, Red Torii & Mt Fuji + P1 flying kick vs P2 cross-hatch
+        scene.session.startNewGame()
+        scene.session.debugSelectStage(.pagodaBridge)
+        scene.debugPump(p1: FighterControlInput(right: true), seconds: 1.65)
         scene.debugPump(p1: FighterControlInput(up: true, fire: true), seconds: 0.44)
-        shoot("03_combat_c64_flying_kick")
+        shoot("02_zx_bg2_fuji_torii_combat")
 
-        // 04: Spectrum High-Contrast Palette
-        scene.pressKey(9)
-        scene.debugPump(p1: FighterControlInput(down: true, fire: true), seconds: 0.2)
-        shoot("04_combat_spectrum")
-        scene.pressKey(9)
+        // 03: BG 3 Indoor Dojo combat
+        scene.session.startNewGame()
+        scene.session.debugSelectStage(.dojoCourtyard)
+        scene.debugPump(p1: FighterControlInput(up: true, right: true), seconds: 1.8)
+        shoot("03_zx_bg3_dojo_combat")
 
-        // 05: Charging Bull Bonus Round
+        // 04: Charging Bull Bonus Round on BG 1
         scene.session.startBullBonusDirect(atRank: 3)
         scene.debugPump(p1: .neutral, seconds: 1.35)
-        shoot("05_bull_bonus")
+        shoot("04_zx_bull_bonus")
 
-        // 06: Paused
-        scene.pressKey(2)
-        shoot("06_paused")
+        // 05: High Scores overlay
+        scene.pressKey(11)
+        scene.pressKey(5)
+        shoot("05_zx_high_scores")
+        scene.pressKey(5)
+
+        // 06: Controls overlay
+        scene.pressKey(6)
+        shoot("06_zx_controls")
+        scene.pressKey(6)
+
+        // 07: ZX B&W TV mode
+        scene.session.startNewGame()
+        scene.session.debugSelectStage(.pagodaBridge)
+        scene.pressKey(9)
+        scene.debugPump(p1: FighterControlInput(down: true, fire: true), seconds: 1.75)
+        shoot("07_zx_bw_tv")
+        scene.pressKey(9)
     }
 }
