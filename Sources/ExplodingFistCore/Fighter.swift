@@ -72,9 +72,9 @@ public struct FighterState: Equatable, Sendable {
             }
             if !opponent.animReverse && !opponent.poseHeld &&
                 opponent.move != MoveTable.backSweep && opponent.move != MoveTable.footSweep &&
-                MoveTable.isAttack[opponent.move] &&
+                MoveTable.isAttackMove(opponent.move) &&
                 CombatResolver.isAttackInRange(attacker: opponent, defender: self) {
-                let blockMove = MoveTable.counterMove[opponent.move]
+                let blockMove = MoveTable.counter(for: opponent.move)
                 if blockMove != 0 {
                     inputMove = blockMove
                 }
@@ -167,7 +167,7 @@ public struct FighterState: Equatable, Sendable {
     public mutating func startAndStepAnimation(emitEvents: inout [GameEvent]) {
         if move != animStarted {
             animNumber = move
-            if move >= 0 && move < MoveTable.isAttack.count && MoveTable.isAttack[move] {
+            if MoveTable.isAttackMove(move) {
                 emitEvents.append(.attackSwish(fighterIndex: index, move: move, x: x))
                 if move == MoveTable.flyingKick || move == MoveTable.highKick || move == MoveTable.roundhouse || move == MoveTable.backKick {
                     emitEvents.append(.kiaiShout(fighterIndex: index, x: x))
@@ -207,13 +207,14 @@ public struct FighterState: Equatable, Sendable {
         animStepDX = 0
         animStepDY = 0
         animFrameDelay = 1
-        animStepIndex = animReverse ? max(0, MoveTable.scripts[scriptID].count - 1) : 0
+        let script = MoveTable.script(for: scriptID)
+        animStepIndex = animReverse ? max(0, script.count - 1) : 0
         // Note: on fresh setup in 6502, anim_step_offset starts at 0 and decrements animFrameDelay (1 -> 0), loading step 0 on the first frame!
         if !animReverse {
             animStepIndex = -1
         } else {
             // Reversing mid-script runs backwards from current step index; when called freshly on move $15 it starts from last step.
-            animStepIndex = MoveTable.scripts[scriptID].count
+            animStepIndex = script.count
         }
     }
 
@@ -227,7 +228,13 @@ public struct FighterState: Equatable, Sendable {
     }
 
     private mutating func stepAnimation() {
-        let script = MoveTable.scripts[animNumber]
+        let script = MoveTable.script(for: animNumber)
+        guard !script.isEmpty else {
+            animNumber = 0
+            animFinished = true
+            animFrameTick = false
+            return
+        }
         animFrameDelay -= 1
         if animFrameDelay <= 0 {
             animFrameTick = true

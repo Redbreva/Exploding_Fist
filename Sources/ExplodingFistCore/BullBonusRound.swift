@@ -112,7 +112,8 @@ public struct BullBonusRound: Equatable, Sendable {
         prevBullX = bullX
         frameDelay -= 1
         if frameDelay <= 0 {
-            let script = MoveTable.scripts[animScript]
+            let script = MoveTable.script(for: animScript)
+            guard !script.isEmpty else { return }
             stepIndex += 1
             if stepIndex >= script.count {
                 // Animation ended

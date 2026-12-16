@@ -58,7 +58,7 @@ public struct ScoringAndJudgeState: Equatable, Sendable {
         let attackerIndex = hit1 ? 0 : 1
         let attacker = attackerIndex == 0 ? f0 : f1
         let ptsAward = attacker.hitPointsScored
-        let moveVal = MoveTable.scoreHundreds[attacker.move] * 100
+        let moveVal = MoveTable.scoreHundreds(for: attacker.move) * 100
         let deltaScore = (ptsAward == 2) ? moveVal : (moveVal / 2)
 
         if isTwoPlayer {

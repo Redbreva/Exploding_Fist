@@ -68,4 +68,74 @@ final class CombatCollisionTests: XCTestCase {
         CombatResolver.evaluateHit(attacker: &att, defender: &def, emitEvents: &ev)
         XCTAssertEqual(att.hitPointsScored, 0)
     }
+
+    func testHitReactionMovesNeverCrashSnapshotOrAI() {
+        let store = HighScoreStore(loadFromDisk: false)
+        let session = MatchSession(store: store)
+        session.startNewGame()
+        let rast = ClassicRasterizer()
+
+        for reaction in [MoveTable.hitReaction16, MoveTable.animBoutEndPose, MoveTable.hitReaction1A, MoveTable.hitReaction1B] {
+            XCTAssertFalse(MoveTable.isAttackMove(reaction))
+            XCTAssertEqual(MoveTable.counter(for: reaction), 0)
+            XCTAssertEqual(MoveTable.scoreHundreds(for: reaction), 0)
+
+            var f0 = FighterState(index: 0, x: 50, facing: .right, cpuControlled: false)
+            var f1 = FighterState(index: 1, x: 65, facing: .left, cpuControlled: true)
+            f0.move = reaction
+            f1.move = reaction
+            f1.hitReaction = reaction
+            var ev: [GameEvent] = []
+            CombatResolver.evaluateHit(attacker: &f0, defender: &f1, emitEvents: &ev)
+            XCTAssertTrue(ev.isEmpty)
+            _ = CombatResolver.isAttackInRange(attacker: f0, defender: f1)
+            f0.fixInput(against: f1)
+            var ai = OpponentAI(seed: 0x53)
+            _ = ai.chooseInput(for: &f1, opponent: f0)
+        }
+
+        let snap = session.snapshot(alpha: 0.5)
+        rast.render(snapshot: snap)
+        XCTAssertEqual(rast.pixels.count, 256 * 192 * 4)
+    }
+
+    func testExtended10000TickCombatStressWithSnapshots() {
+        let store = HighScoreStore(loadFromDisk: false)
+        let session = MatchSession(store: store)
+        let inputs: [FighterControlInput] = [
+            .neutral,
+            FighterControlInput(right: true),
+            FighterControlInput(left: true),
+            FighterControlInput(up: true, right: true),
+            FighterControlInput(down: true, right: true),
+            FighterControlInput(up: true, fire: true),
+            FighterControlInput(right: true, fire: true),
+            FighterControlInput(down: true, fire: true),
+            FighterControlInput(down: true, left: true, fire: true),
+            FighterControlInput(up: true, left: true, fire: true),
+            FighterControlInput(left: true, fire: true)
+        ]
+
+        // 4,000 ticks in AI demo attract
+        for i in 0..<4000 {
+            session.step(p1: .neutral, p2: .neutral)
+            _ = session.drainEvents()
+            let snap = session.snapshot(alpha: Double(i % 4) * 0.25)
+            XCTAssertEqual(snap.scores.count, 2)
+        }
+
+        // 6,000 ticks in active 1P career with varied inputs (hits, reactions 0x16/0x1A/0x1B, bouts, bull)
+        session.startNewGame()
+        for i in 0..<6000 {
+            let p1 = inputs[(i / 11) % inputs.count]
+            session.step(p1: p1, p2: .neutral)
+            _ = session.drainEvents()
+            if session.phase == .nameEntry {
+                session.commitNameEntry()
+                session.startNewGame()
+            }
+            let snap = session.snapshot(alpha: 0.5)
+            XCTAssertEqual(snap.halfPoints.count, 2)
+        }
+    }
 }

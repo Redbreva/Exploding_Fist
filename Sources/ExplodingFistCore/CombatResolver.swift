@@ -9,22 +9,21 @@ public enum CombatResolver {
         defender: inout FighterState,
         emitEvents: inout [GameEvent]
     ) {
-        guard attacker.move >= 0 && attacker.move < MoveTable.isAttack.count,
-              MoveTable.isAttack[attacker.move],
+        guard MoveTable.isAttackMove(attacker.move),
               attacker.animFrameTick,
               !attacker.animReverse,
               !attacker.poseHeld,
-              attacker.frame == MoveTable.hitFrame[attacker.move]
+              attacker.frame == MoveTable.hitFrame(for: attacker.move)
         else { return }
 
-        guard defender.frame < 0x3B else { return }
+        guard defender.frame >= 0 && defender.frame < 0x3B else { return }
 
         let sameFacing = attacker.facing == defender.facing
         let zoneTable = sameFacing
             ? MoveTable.hitZoneSameFacing[attacker.move]
             : MoveTable.hitZoneFacing[attacker.move]
 
-        guard let table = zoneTable else { return }
+        guard let table = zoneTable, defender.frame < table.count else { return }
         let rawExtent = table[defender.frame]
         if rawExtent == 0x80 { return } // Cannot hit this pose
 
@@ -42,9 +41,9 @@ public enum CombatResolver {
         }
         let dist = signedDelta + 128
 
-        let reachType = MoveTable.reachType[attacker.move]
-        let fReach = MoveTable.fullReach[attacker.move]
-        let hReach = MoveTable.halfReach[attacker.move]
+        let reachType = MoveTable.reachType(for: attacker.move)
+        let fReach = MoveTable.fullReach(for: attacker.move)
+        let hReach = MoveTable.halfReach(for: attacker.move)
 
         var awardedPoints = 0 // 2 = full, 1 = half
 
@@ -101,7 +100,7 @@ public enum CombatResolver {
         }
 
         defender.hitReaction = reaction
-        let movePts = MoveTable.scoreHundreds[attacker.move] * 100
+        let movePts = MoveTable.scoreHundreds(for: attacker.move) * 100
         let scoreAwarded = (awardedPoints == 2) ? movePts : (movePts / 2)
 
         emitEvents.append(.strikeLanded(
@@ -119,7 +118,7 @@ public enum CombatResolver {
     /// Port of `hit_range_test` (`$2D01`): checks whether `attacker`'s current attack threatens `defender`
     /// for auto-blocking (`move_fix_input`) and OpponentAI danger reaction.
     public static func isAttackInRange(attacker: FighterState, defender: FighterState) -> Bool {
-        let rt = MoveTable.reachType[attacker.move]
+        let rt = MoveTable.reachType(for: attacker.move)
         if defender.facing != attacker.facing {
             guard rt == 0 else { return false }
             let d = (defender.facing == .right)

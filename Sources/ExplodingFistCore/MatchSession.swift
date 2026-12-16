@@ -719,13 +719,13 @@ public final class MatchSession {
             fighter0: RenderFighterSnapshot(
                 index: 0, x: fighter0.x, y: fighter0.y, prevX: fighter0.prevX, prevY: fighter0.prevY,
                 facing: fighter0.facing, move: fighter0.move, frame: fighter0.frame,
-                animReverse: fighter0.animReverse, isAttacking: MoveTable.isAttack[fighter0.move],
+                animReverse: fighter0.animReverse, isAttacking: MoveTable.isAttackMove(fighter0.move),
                 hitReaction: fighter0.hitReaction
             ),
             fighter1: RenderFighterSnapshot(
                 index: 1, x: fighter1.x, y: fighter1.y, prevX: fighter1.prevX, prevY: fighter1.prevY,
                 facing: fighter1.facing, move: fighter1.move, frame: fighter1.frame,
-                animReverse: fighter1.animReverse, isAttacking: MoveTable.isAttack[fighter1.move],
+                animReverse: fighter1.animReverse, isAttacking: MoveTable.isAttackMove(fighter1.move),
                 hitReaction: fighter1.hitReaction
             ),
             bull: RenderBullSnapshot(

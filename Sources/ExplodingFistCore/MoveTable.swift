@@ -96,7 +96,7 @@ public enum MoveTable {
         0x01, 0x01, 0x80, 0x80, 0x00, 0x01, 0x00, 0x00,
         0x01, 0x01, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00,
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x01,
-        0x00
+        0x00, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01, 0x01
     ]
 
     public static func returnMode(_ move: Int) -> MoveReturnMode {
@@ -109,14 +109,14 @@ public enum MoveTable {
         false, false, false, false, false, false, true, true,
         false, false, true, true, true, true, true, true,
         true, true, false, false, false, false, false, false,
-        true
+        true, false, false, false, false, false, false, false
     ]
 
     public static let counterMove: [Int] = [
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x14, 0x13,
         0x00, 0x00, 0x05, 0x13, 0x13, 0x14, 0x14, 0x14,
         0x05, 0x14, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-        0x13
+        0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     ]
 
     /// 0 for forward-facing reaches, 1 for behind/reverse attacks (`$0F` roundhouse, `$10` back sweep).
@@ -124,21 +124,21 @@ public enum MoveTable {
         0, 0, 0, 1, 0, 0, 0, 0,
         0, 1, 0, 0, 0, 0, 0, 1,
         1, 0, 0, 0, 0, 0, 0, 0,
-        0
+        0, 0, 0, 0, 0, 0, 0, 0
     ]
 
     public static let fullReach: [Int] = [
         0, 0, 0, 0, 0, 0, 2, 2,
         0, 0, 3, 1, 2, 2, 2, 4,
         3, 3, 0, 0, 0, 0, 0, 0,
-        2
+        2, 0, 0, 0, 0, 0, 0, 0
     ]
 
     public static let halfReach: [Int] = [
         0, 0, 0, 0, 0, 0, 7, 8,
         0, 0, 10, 6, 8, 5, 5, 8,
         10, 8, 0, 0, 0, 0, 0, 0,
-        8
+        8, 0, 0, 0, 0, 0, 0, 0
     ]
 
     /// Full-point score in hundreds (`move_score_values`). Half point awards half of this.
@@ -146,7 +146,7 @@ public enum MoveTable {
         0, 0, 0, 0, 0, 0, 8, 8,
         0, 0, 4, 2, 2, 8, 10, 8,
         8, 10, 0, 0, 0, 0, 0, 0,
-        6
+        6, 0, 0, 0, 0, 0, 0, 0
     ]
 
     /// Frame index at which the strike checks for collision (`move_hit_frames`).
@@ -154,8 +154,40 @@ public enum MoveTable {
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x07, 0x0D,
         0x00, 0x00, 0x10, 0x08, 0x05, 0x0B, 0x0A, 0x12,
         0x39, 0x24, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
-        0x13
+        0x13, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     ]
+
+    public static func isAttackMove(_ move: Int) -> Bool {
+        move >= 0 && move < isAttack.count ? isAttack[move] : false
+    }
+
+    public static func counter(for move: Int) -> Int {
+        move >= 0 && move < counterMove.count ? counterMove[move] : 0
+    }
+
+    public static func reachType(for move: Int) -> Int {
+        move >= 0 && move < reachType.count ? reachType[move] : 0
+    }
+
+    public static func fullReach(for move: Int) -> Int {
+        move >= 0 && move < fullReach.count ? fullReach[move] : 0
+    }
+
+    public static func halfReach(for move: Int) -> Int {
+        move >= 0 && move < halfReach.count ? halfReach[move] : 0
+    }
+
+    public static func scoreHundreds(for move: Int) -> Int {
+        move >= 0 && move < scoreHundreds.count ? scoreHundreds[move] : 0
+    }
+
+    public static func hitFrame(for move: Int) -> Int {
+        move >= 0 && move < hitFrame.count ? hitFrame[move] : 0
+    }
+
+    public static func script(for id: Int) -> [AnimStep] {
+        id >= 0 && id < scripts.count ? scripts[id] : []
+    }
 
     /// Exact 32-entry `joystick_move_table` indexed by active-low 5-bit joystick word
     /// (bit 0 = up, 1 = down, 2 = left, 3 = right, 4 = fire; 0 = pressed, 1 = released),

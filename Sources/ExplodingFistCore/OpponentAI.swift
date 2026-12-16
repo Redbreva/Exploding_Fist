@@ -82,9 +82,9 @@ public struct OpponentAI: Equatable, Sendable {
             return dispatchSpecial(action: specialAction[x], x: x, fighter: &fighter, opponent: opponent)
         }
 
-        if !opponent.animReverse && MoveTable.isAttack[opponent.move] {
+        if !opponent.animReverse && MoveTable.isAttackMove(opponent.move) {
             if fighter.move == MoveTable.lowBlock || fighter.move == MoveTable.highBlock {
-                if MoveTable.counterMove[opponent.move] == fighter.move {
+                if MoveTable.counter(for: opponent.move) == fighter.move {
                     return aiCommand[x]
                 }
                 aiCommand[x] = MoveTable.stance
@@ -146,7 +146,7 @@ public struct OpponentAI: Equatable, Sendable {
             return counterCommand(for: opponent.move, x: x)
         }
         if (masked & 0x0F) != 0 {
-            let spec = Self.specialByMove[opponent.move]
+            let spec = (opponent.move >= 0 && opponent.move < Self.specialByMove.count) ? Self.specialByMove[opponent.move] : 0
             if spec == 0 {
                 return counterCommand(for: opponent.move, x: x)
             }
@@ -160,7 +160,7 @@ public struct OpponentAI: Equatable, Sendable {
     }
 
     private mutating func counterCommand(for oppMove: Int, x: Int) -> Int {
-        let c = MoveTable.counterMove[oppMove]
+        let c = MoveTable.counter(for: oppMove)
         let cmd = c == 0 ? MoveTable.stance : c
         aiCommand[x] = cmd
         return cmd
@@ -337,7 +337,7 @@ public struct OpponentAI: Equatable, Sendable {
     private func substituteMove(_ chosen: Int, opponentMove: Int) -> Int {
         if opponentMove == MoveTable.footSweep || opponentMove == MoveTable.backSweep ||
             opponentMove == MoveTable.crouch || opponentMove == MoveTable.crouchPunch {
-            return Self.moveSubstitute[min(chosen, Self.moveSubstitute.count - 1)]
+            return Self.moveSubstitute[max(0, min(chosen, Self.moveSubstitute.count - 1))]
         }
         return chosen
     }
@@ -407,7 +407,7 @@ public struct OpponentAI: Equatable, Sendable {
             return cmd
         case 8:
             if (nextRandom() & 0x80) != 0 {
-                specialAction[0] = 5
+                specialAction[x] = 5
                 return dispatchSpecial(action: 5, x: x, fighter: &fighter, opponent: opponent)
             }
             return dispatchSpecial(action: 6, x: x, fighter: &fighter, opponent: opponent)
