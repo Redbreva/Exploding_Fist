@@ -1,4 +1,5 @@
 import AppKit
+import BBCIconMask
 import CoreGraphics
 import Foundation
 import ImageIO
@@ -9,33 +10,20 @@ import UniformTypeIdentifiers
 /// and the P1 Charcoal-Black Gi Flying Kick (`Frame 0x0A`) from `p1_atlas.png`.
 enum IconRenderer {
     static func write(to path: String) {
-        let size = 1024
-        guard let cs = CGColorSpace(name: CGColorSpace.sRGB),
-              let ctx = CGContext(
-                  data: nil,
-                  width: size,
-                  height: size,
-                  bitsPerComponent: 8,
-                  bytesPerRow: size * 4,
-                  space: cs,
-                  bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
-              ) else {
-            return
-        }
+        let cs = CGColorSpace(name: CGColorSpace.sRGB)!
+        BBCIconMask.render(
+            to: URL(fileURLWithPath: path),
+            backgroundColor: CGColor(red: 0.14, green: 0.09, blue: 0.05, alpha: 1.0),
+            rimColor: CGColor(red: 0.90, green: 0.72, blue: 0.36, alpha: 0.35),
+            rimWidth: 10
+        ) { ctx, outerRect in
+            let iconRect = CGRect(x: 20, y: 20, width: 984, height: 984)
+            let s = outerRect.width / 984.0
+            ctx.saveGState()
+            ctx.translateBy(x: outerRect.minX - 20 * s, y: outerRect.minY - 20 * s)
+            ctx.scaleBy(x: s, y: s)
 
-        let full = CGRect(x: 0, y: 0, width: size, height: size)
-        ctx.clear(full)
-
-        // macOS Big Sur+ rounded-square icon silhouette
-        let inset: CGFloat = 20
-        let iconRect = full.insetBy(dx: inset, dy: inset)
-        let squircle = CGPath(roundedRect: iconRect, cornerWidth: 215, cornerHeight: 215, transform: nil)
-
-        ctx.saveGState()
-        ctx.addPath(squircle)
-        ctx.clip()
-
-        // 1. Mt. Fuji & Red Torii Backdrop (or graceful sunset gradient fallback)
+            // 1. Mt. Fuji & Red Torii Backdrop (or graceful sunset gradient fallback)
         if let bgImg = loadCGImage(name: "bg2_fuji", ext: "jpg") {
             let bw = CGFloat(bgImg.width)
             let bh = CGFloat(bgImg.height)
@@ -126,27 +114,8 @@ enum IconRenderer {
             }
         }
 
-        // 5. Crisp antique bronze / gold inner bezel ring
-        ctx.addPath(squircle)
-        ctx.setStrokeColor(CGColor(red: 0.90, green: 0.72, blue: 0.36, alpha: 0.85))
-        ctx.setLineWidth(18)
-        ctx.strokePath()
-
-        ctx.addPath(squircle)
-        ctx.setStrokeColor(CGColor(red: 0.14, green: 0.09, blue: 0.05, alpha: 0.92))
-        ctx.setLineWidth(6)
-        ctx.strokePath()
-
-        ctx.restoreGState()
-
-        guard let outImage = ctx.makeImage() else { return }
-        let url = URL(fileURLWithPath: path)
-        try? FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
-        guard let dest = CGImageDestinationCreateWithURL(url as CFURL, UTType.png.identifier as CFString, 1, nil) else {
-            return
+            ctx.restoreGState()
         }
-        CGImageDestinationAddImage(dest, outImage, nil)
-        CGImageDestinationFinalize(dest)
     }
 
     private static func loadCGImage(name: String, ext: String) -> CGImage? {
