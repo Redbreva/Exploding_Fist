@@ -1,4 +1,6 @@
 import AppKit
+import BBCController
+import BBCFrame
 import ExplodingFistCore
 import simd
 
@@ -13,6 +15,7 @@ final class GameScene {
     let audio: AudioEngine
     let input: InputManager
     let session: MatchSession
+    let controllerSession: BBCControllerSession
     weak var host: GameSceneHost?
 
     var stripRect = CGRect(x: 0, y: 0, width: 1024, height: 64)
@@ -20,16 +23,60 @@ final class GameScene {
     var stripHover: Int? = nil
 
     private var accumulator: Double = 0
+    private var time: Double = 0
     private var prevPadGlyph: PadGlyphStyle = .none
+    private var preferredPadScheme: ControlScheme = .joystick
 
     init(renderer: Renderer, audio: AudioEngine, input: InputManager, store: HighScoreStore = HighScoreStore(loadFromDisk: true)) {
         self.renderer = renderer
         self.audio = audio
         self.input = input
         self.session = MatchSession(store: store)
+        self.controllerSession = BBCControllerSession(monitor: input.controllerMonitor, allowedModes: [.keys, .joystick])
+        if session.controlScheme != .keyboard {
+            preferredPadScheme = session.controlScheme
+            if !input.hasController {
+                session.controlScheme = .keyboard
+                controllerSession.selectMode(.keys)
+            } else {
+                controllerSession.selectMode(.joystick)
+            }
+        }
     }
 
     func pressKey(_ fKey: Int) {
+        switch fKey {
+        case 1, 2, 11:
+            controllerSession.clearPauseBanner()
+        case 8:
+            let pads = input.activeControllers().count
+            guard pads > 0 else {
+                session.controlScheme = .keyboard
+                controllerSession.selectMode(.keys)
+                return
+            }
+            switch session.controlScheme {
+            case .keyboard:
+                session.controlScheme = .joystick
+                preferredPadScheme = .joystick
+                controllerSession.selectMode(.joystick)
+            case .joystick:
+                if pads >= 2 {
+                    session.controlScheme = .twoPlayerPad
+                    preferredPadScheme = .twoPlayerPad
+                    controllerSession.selectMode(.joystick)
+                } else {
+                    session.controlScheme = .keyboard
+                    controllerSession.selectMode(.keys)
+                }
+            case .twoPlayerPad:
+                session.controlScheme = .keyboard
+                controllerSession.selectMode(.keys)
+            }
+            return
+        default:
+            break
+        }
         if session.handleFunctionKey(fKey) {
             host?.toggleFullscreen()
         }
@@ -48,6 +95,24 @@ final class GameScene {
 
     func update(dt: Double) {
         let stepDt = min(max(dt, 0), 0.25)
+        time += stepDt
+
+        let isActivePlaying = (session.phase == .fighting || session.phase == .bowIn || session.phase == .bullBonus) && session.overlay == .none
+        let ctrlTick = controllerSession.tick(
+            dt: stepDt,
+            isPlaying: isActivePlaying,
+            isPaused: session.phase == .paused,
+            allowBatteryPopup: session.phase != .nameEntry
+        )
+        if ctrlTick.shouldAutoPause {
+            pauseIfPlaying()
+            session.controlScheme = .keyboard
+        }
+        if ctrlTick.didReconnect {
+            let pads = input.activeControllers().count
+            session.controlScheme = (preferredPadScheme == .twoPlayerPad && pads < 2) ? .joystick : preferredPadScheme
+        }
+
         let glyph = input.detectedGlyphStyle()
         if glyph != prevPadGlyph {
             prevPadGlyph = glyph
@@ -77,14 +142,18 @@ final class GameScene {
                 if session.overlay != .none {
                     session.overlay = .none
                 } else if session.phase == .paused {
+                    controllerSession.clearPauseBanner()
                     session.togglePause()
                 } else if session.phase != .titleAttract {
+                    controllerSession.clearPauseBanner()
                     session.startDemoLoop()
                 }
             } else if k == InputManager.K.p && session.overlay == .none {
+                controllerSession.clearPauseBanner()
                 session.togglePause()
                 input.stopAllHaptics()
             } else if k == InputManager.K.space || k == InputManager.K.ret || k == InputManager.K.enter {
+                controllerSession.clearPauseBanner()
                 _ = session.toggleTitleStart()
             }
         }
@@ -97,9 +166,11 @@ final class GameScene {
 
         let polled = input.poll(controlScheme: session.controlScheme, isTwoPlayer: session.isTwoPlayer, pressList: presses)
         if polled.padMenuPressed {
+            controllerSession.clearPauseBanner()
             _ = session.toggleTitleStart()
         }
         if polled.padPausePressed && session.overlay == .none && session.phase != .titleAttract {
+            controllerSession.clearPauseBanner()
             session.togglePause()
             input.stopAllHaptics()
         }
@@ -131,6 +202,9 @@ final class GameScene {
     func stripKeys(for s: RenderSnapshot) -> [StripKey] {
         let onTitle = s.phase == .titleAttract
         let paused = s.phase == .paused
+        let f8Title = s.controlScheme == .joystick ? "JOYSTICK" : s.controlScheme.title
+        let f8Active = (onTitle || paused) && input.hasController
+        let f8State: StripKey.State = f8Active ? (s.controlScheme == .keyboard ? .normal : .on) : .dim
         return [
             StripKey(label: "F1", title: onTitle ? "PLAY" : (paused ? "RESUME" : "PLAY"),
                      status: (!onTitle && !paused && s.overlay == .none) ? "PLAYING" : "",
@@ -154,8 +228,8 @@ final class GameScene {
                      status: s.isTwoPlayer ? "2P VS" : "1P CARE",
                      state: onTitle ? (s.isTwoPlayer ? .on : .normal) : .dim),
             StripKey(label: "F8", title: "CONTROL",
-                     status: s.controlScheme.title,
-                     state: s.controlScheme == .keyboard ? .normal : .on),
+                     status: f8Title,
+                     state: f8State),
             StripKey(label: "F9",
                      title: s.displayMode == .nextGen2027 ? "FX" : "DISPLAY",
                      status: s.displayMode == .nextGen2027 ? (s.hiresFXEnabled ? "FULL" : "CLEAN") : s.classicPalette.title,
@@ -163,9 +237,7 @@ final class GameScene {
             StripKey(label: "F10", title: "FULL",
                      status: "SCREEN",
                      state: .normal),
-            StripKey(label: "F11", title: "TITLE",
-                     status: "",
-                     state: onTitle ? .dim : .normal),
+            StripKey.endGame(isActiveGame: !onTitle, state: onTitle ? .dim : .normal),
             StripKey(label: "F12", title: "GRAPHICS",
                      status: s.displayMode == .nextGen2027 ? "HI-RES" : "1985 ZX",
                      state: s.displayMode == .nextGen2027 ? .on : .normal)
@@ -181,6 +253,54 @@ final class GameScene {
 
         let vw = Float(max(1, hostViewSize.width))
         let vh = Float(max(1, hostViewSize.height))
+        let s = Float(stripRect.width / 1024)
+        let picMinY = Float(stripRect.maxY)
+        let picCenterX = Float(stripRect.midX)
+
+        if snap.phase == .paused && snap.overlay == .none {
+            let statusLine = "F8: \(controllerSession.statusText(showNoController: false))"
+            let bannerLine: String
+            let bannerColor: RGBA
+            switch controllerSession.pauseBanner {
+            case .disconnected:
+                bannerLine = "CONTROLLER DISCONNECTED - PRESS SPACE / F1 FOR KEYS"
+                bannerColor = color(1.0, 0.38, 0.24)
+            case .reconnected:
+                bannerLine = "CONTROLLER RECONNECTED - F1, F2, ESC OR OPTIONS TO RESUME"
+                bannerColor = color(0.45, 0.96, 0.44)
+            case .none:
+                bannerLine = ""
+                bannerColor = color(1, 1, 1)
+            }
+            let pillW = max(
+                batch.textWidth(statusLine, size: 13 * s, style: .mono),
+                bannerLine.isEmpty ? 0 : batch.textWidth(bannerLine, size: 12 * s, style: .mono)
+            ) + 38 * s
+            let pillH: Float = bannerLine.isEmpty ? 30 * s : 52 * s
+            let pillY = picMinY + 210 * s
+            batch.rect(x: picCenterX - pillW / 2, y: pillY, w: pillW, h: pillH, color: RGBA(0.04, 0.04, 0.05, 0.88))
+            if !bannerLine.isEmpty {
+                batch.text(bannerLine, x: picCenterX, y: pillY + 30 * s, size: 12 * s, style: .mono, align: .center, color: bannerColor)
+            }
+            batch.text(statusLine, x: picCenterX, y: pillY + 9 * s, size: 13 * s, style: .mono, align: .center, color: color(0.55, 0.88, 1.0))
+        } else if snap.overlay == .controls {
+            let statusLine = "F8: \(controllerSession.statusText(showNoController: true))"
+            let pillW = batch.textWidth(statusLine, size: 13 * s, style: .mono) + 36 * s
+            let pillY = picMinY + 12 * s
+            batch.rect(x: picCenterX - pillW / 2, y: pillY, w: pillW, h: 28 * s, color: RGBA(0.04, 0.04, 0.05, 0.88))
+            batch.text(statusLine, x: picCenterX, y: pillY + 8 * s, size: 13 * s, style: .mono, align: .center, color: color(1.0, 0.85, 0.45))
+        }
+
+        if controllerSession.showLowBatteryBanner {
+            BBCOverlay.drawLowBatteryBanner(
+                percent: controllerSession.lowBatteryToastPercent,
+                time: time,
+                viewWidth: vw,
+                viewHeight: vh,
+                into: &batch
+            )
+        }
+
         let xform = SIMD4<Float>(vw / 2, vh / 2, 2.0 / vw, 2.0 / vh)
 
         renderer.render(snapshot: snap, picturePx: picturePx, overlay: batch.items,

@@ -10,6 +10,9 @@ let package = Package(
         .library(name: "ExplodingFistCore", targets: ["ExplodingFistCore"]),
         .executable(name: "ExplodingFistApp", targets: ["ExplodingFistApp"])
     ],
+    dependencies: [
+        .package(url: "https://github.com/Redbreva/BBCGameKit.git", from: "1.0.1"),
+    ],
     targets: [
         .target(
             name: "ExplodingFistCore",
@@ -17,7 +20,11 @@ let package = Package(
         ),
         .executableTarget(
             name: "ExplodingFistApp",
-            dependencies: ["ExplodingFistCore"],
+            dependencies: [
+                "ExplodingFistCore",
+                .product(name: "BBCController", package: "BBCGameKit"),
+                .product(name: "BBCFrame", package: "BBCGameKit"),
+            ],
             path: "Sources/ExplodingFistApp",
             resources: [
                 .copy("Resources/HiRes")

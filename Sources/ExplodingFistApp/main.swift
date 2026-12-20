@@ -1,4 +1,5 @@
 import AppKit
+import BBCFrame
 import ExplodingFistCore
 import MetalKit
 
@@ -58,8 +59,8 @@ final class GameView: MTKView {
 
     override func mouseDown(with event: NSEvent) {
         let p = viewPoint(event)
-        if let i = KeyStrip.hit(layout.strip, p) {
-            scene?.pressKey(i + 1)
+        if let f = KeyStrip.fKeyNumber(at: p, in: layout.strip) {
+            scene?.pressKey(f)
         }
     }
 }
@@ -149,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MTKViewDelegate, GameS
         let gameMenu = NSMenu(title: "Game")
         gameMenu.addItem(withTitle: "Play / Resume (F1)", action: #selector(menuPlay), keyEquivalent: "")
         gameMenu.addItem(withTitle: "Pause (F2 / P)", action: #selector(menuPause), keyEquivalent: "p")
-        gameMenu.addItem(withTitle: "Return to Title (F11)", action: #selector(menuTitle), keyEquivalent: "")
+        gameMenu.addItem(withTitle: "End Current Game (F11)", action: #selector(menuTitle), keyEquivalent: "")
         gameMenu.addItem(.separator())
         gameMenu.addItem(withTitle: "Toggle Sound (F3)", action: #selector(menuSound), keyEquivalent: "")
         gameMenu.addItem(withTitle: "Toggle Music (F4)", action: #selector(menuMusic), keyEquivalent: "")

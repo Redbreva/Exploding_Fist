@@ -1,4 +1,5 @@
 import AppKit
+import BBCController
 import CoreHaptics
 import ExplodingFistCore
 import GameController
@@ -24,6 +25,10 @@ final class InputManager {
     private var leftShiftDown = false
     private var rightShiftDown = false
     private var discoveryStarted = false
+
+    let controllerMonitor = BBCControllerMonitor()
+    var hasController: Bool { controllerMonitor.hasController }
+    var controllerBattery: BBCControllerBattery? { controllerMonitor.battery }
 
     private var prevSector: [Int] = [-1, -1]
     private var prevPadStart: [Bool] = [false, false]
@@ -79,6 +84,7 @@ final class InputManager {
 
     func activeControllers() -> [GCController] {
         ensureControllerDiscovery()
+        controllerMonitor.refreshController()
         return GCController.controllers().filter { $0.extendedGamepad != nil }
     }
 
