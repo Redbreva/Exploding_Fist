@@ -79,6 +79,8 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <string>public.app-category.arcade-games</string>
     <key>NSHighResolutionCapable</key>
     <true/>
+    <key>NSHumanReadableCopyright</key>
+    <string>Classic 1985 martial arts duelling from Beam Software, with instant switching between Hi-Res and ZX Spectrum modes.</string>
     <key>GCSupportedGameControllers</key>
     <array>
         <dict>
