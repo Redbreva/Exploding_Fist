@@ -1,4 +1,5 @@
 import AppKit
+import BBCAppShell
 import BBCFrame
 import ExplodingFistCore
 import MetalKit
@@ -85,27 +86,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MTKViewDelegate, GameS
         renderer = r
         buildMenu()
 
-        let screen = NSScreen.main?.visibleFrame ?? NSRect(x: 0, y: 0, width: 1440, height: 900)
-        let k = min(1.4, min(screen.width * 0.9 / FrameLayout.logical.width,
-                             screen.height * 0.9 / FrameLayout.logical.height))
-        let w = FrameLayout.logical.width * k
-        let h = FrameLayout.logical.height * k
-        let rect = NSRect(x: screen.midX - w / 2, y: screen.midY - h / 2, width: w, height: h)
-
-        window = NSWindow(
-            contentRect: rect,
-            styleMask: [.titled, .closable, .miniaturizable, .resizable],
-            backing: .buffered,
-            defer: false
-        )
-        window.title = "The Way of the Exploding Fist"
-        window.collectionBehavior = [.fullScreenPrimary]
-        window.contentMinSize = NSSize(width: 640, height: 520)
-        window.contentAspectRatio = FrameLayout.logical
-        window.backgroundColor = .black
-        window.colorSpace = .sRGB
-        window.delegate = self
-        window.acceptsMouseMovedEvents = true
+        window = BBCAppShell.makeWindow(BBCWindowConfig(title: "The Way of the Exploding Fist"), delegate: self)
+        let rect = window.contentRect(forFrameRect: window.frame)
 
         view = GameView(frame: NSRect(origin: .zero, size: rect.size), device: device)
         view.colorPixelFormat = r.outputFormat
@@ -133,50 +115,29 @@ final class AppDelegate: NSObject, NSApplicationDelegate, MTKViewDelegate, GameS
     }
 
     private func buildMenu() {
-        let main = NSMenu()
-        let appItem = NSMenuItem()
-        main.addItem(appItem)
-        let appMenu = NSMenu()
-        appMenu.addItem(withTitle: "About The Way of the Exploding Fist",
-                        action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
-        appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Hide Exploding Fist", action: #selector(NSApplication.hide(_:)), keyEquivalent: "h")
-        appMenu.addItem(.separator())
-        appMenu.addItem(withTitle: "Quit Exploding Fist", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
-        appItem.submenu = appMenu
-
-        let gameItem = NSMenuItem()
-        main.addItem(gameItem)
-        let gameMenu = NSMenu(title: "Game")
-        gameMenu.addItem(withTitle: "Play / Resume (F1)", action: #selector(menuPlay), keyEquivalent: "")
-        gameMenu.addItem(withTitle: "Pause (F2 / P)", action: #selector(menuPause), keyEquivalent: "p")
-        gameMenu.addItem(withTitle: "End Current Game (F11)", action: #selector(menuTitle), keyEquivalent: "")
-        gameMenu.addItem(.separator())
-        gameMenu.addItem(withTitle: "Toggle Sound (F3)", action: #selector(menuSound), keyEquivalent: "")
-        gameMenu.addItem(withTitle: "Toggle Music (F4)", action: #selector(menuMusic), keyEquivalent: "")
-        gameItem.submenu = gameMenu
-
-        let viewItem = NSMenuItem()
-        main.addItem(viewItem)
-        let viewMenu = NSMenu(title: "View")
-        viewMenu.addItem(withTitle: "Toggle C64 / Spectrum Palette (F9)", action: #selector(menuPalette), keyEquivalent: "")
-        viewMenu.addItem(withTitle: "Show Records in Finder", action: #selector(menuShowRecords), keyEquivalent: "")
-        let fs = viewMenu.addItem(withTitle: "Toggle Full Screen", action: #selector(menuFullscreen), keyEquivalent: "f")
-        fs.keyEquivalentModifierMask = [.command, .control]
-        viewItem.submenu = viewMenu
-
-        NSApp.mainMenu = main
+        BBCAppShell.installStandardMenu(BBCMenuConfig(
+            appName: "Exploding Fist",
+            pauseTitle: "Pause (F2 / P)",
+            onPauseResume: { [weak self] in self?.scene?.pressKey(2) },
+            onEndGame: { [weak self] in self?.scene?.pressKey(11) },
+            extraGameItems: [
+                BBCMenuItemSpec(title: "Play / Resume (F1)") { [weak self] in self?.scene?.pressKey(1) },
+                BBCMenuItemSpec(title: "Toggle Sound (F3)") { [weak self] in self?.scene?.pressKey(3) },
+                BBCMenuItemSpec(title: "Toggle Music (F4)") { [weak self] in self?.scene?.pressKey(4) },
+            ],
+            extraViewItems: [
+                BBCMenuItemSpec(title: "Toggle C64 / Spectrum Palette (F9)") { [weak self] in
+                    self?.scene?.pressKey(9)
+                },
+                BBCMenuItemSpec(title: "Show Records in Finder") { [weak self] in
+                    self?.menuShowRecords()
+                },
+            ],
+            onToggleFullScreen: { [weak self] in self?.toggleFullscreen() }
+        ))
     }
 
-    @objc func menuPlay() { scene?.pressKey(1) }
-    @objc func menuPause() { scene?.pressKey(2) }
-    @objc func menuSound() { scene?.pressKey(3) }
-    @objc func menuMusic() { scene?.pressKey(4) }
-    @objc func menuPalette() { scene?.pressKey(9) }
-    @objc func menuFullscreen() { toggleFullscreen() }
-    @objc func menuTitle() { scene?.pressKey(11) }
-
-    @objc func menuShowRecords() {
+    private func menuShowRecords() {
         let url = HighScoreStore.defaultURL()
         let dir = url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
@@ -227,12 +188,11 @@ if args.contains("--trace") {
     FileHandle.standardOutput.write(Trace.run().data(using: .utf8)!)
     exit(0)
 }
-if let i = args.firstIndex(of: "--icon"), i + 1 < args.count {
-    IconRenderer.write(to: args[i + 1])
-    exit(0)
-}
-if let i = args.firstIndex(of: "--snapshot"), i + 1 < args.count {
-    Snapshot.run(outputDirectory: args[i + 1])
+if BBCAppShell.handleStandardCLI(
+    arguments: args,
+    onIcon: { IconRenderer.write(to: $0.path) },
+    onSnapshot: { Snapshot.run(outputDirectory: $0.path) }
+) {
     exit(0)
 }
 
