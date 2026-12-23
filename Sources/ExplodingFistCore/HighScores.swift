@@ -15,7 +15,8 @@ public struct HighScoreEntry: Codable, Equatable, Sendable {
 public struct GamePreferences: Codable, Equatable, Sendable {
     public var soundEnabled: Bool = true
     public var musicEnabled: Bool = true
-    public var displayMode: VisualDisplayMode = .nextGen2027
+    /// Classic the first time the game is run, then as last chosen with F12.
+    public var displayMode: VisualDisplayMode = .classic1985
     public var classicPalette: ClassicPaletteMode = .spectrumColor
     public var hiresFXEnabled: Bool = true
     public var controlScheme: ControlScheme = .keyboard
@@ -27,7 +28,7 @@ public struct GamePreferences: Codable, Equatable, Sendable {
         let c = try decoder.container(keyedBy: CodingKeys.self)
         soundEnabled = try c.decodeIfPresent(Bool.self, forKey: .soundEnabled) ?? true
         musicEnabled = try c.decodeIfPresent(Bool.self, forKey: .musicEnabled) ?? true
-        displayMode = try c.decodeIfPresent(VisualDisplayMode.self, forKey: .displayMode) ?? .nextGen2027
+        displayMode = try c.decodeIfPresent(VisualDisplayMode.self, forKey: .displayMode) ?? .classic1985
         classicPalette = try c.decodeIfPresent(ClassicPaletteMode.self, forKey: .classicPalette) ?? .spectrumColor
         hiresFXEnabled = try c.decodeIfPresent(Bool.self, forKey: .hiresFXEnabled) ?? true
         controlScheme = try c.decodeIfPresent(ControlScheme.self, forKey: .controlScheme) ?? .keyboard
@@ -41,6 +42,8 @@ public final class HighScoreStore {
     public private(set) var highScore1P: Int
     public private(set) var highScore2P: Int
     public var preferences: GamePreferences
+    /// False for tests, traces and snapshots, which must never touch the player's own file.
+    private let usesDisk: Bool
 
     private struct PersistBlob: Codable {
         var entries: [HighScoreEntry]
@@ -66,6 +69,7 @@ public final class HighScoreStore {
         self.highScore1P = seeded.first?.score ?? 0
         self.highScore2P = 4200
         self.preferences = GamePreferences()
+        self.usesDisk = loadFromDisk
         if loadFromDisk {
             load()
         }
@@ -112,7 +116,9 @@ public final class HighScoreStore {
         preferences = blob.preferences
     }
 
-    public func save(to url: URL = defaultURL()) {
+    /// Saves to the player's file, or to `url` when one is given.
+    public func save(to url: URL? = nil) {
+        guard let url = url ?? (usesDisk ? Self.defaultURL() : nil) else { return }
         let dir = url.deletingLastPathComponent()
         try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
         let blob = PersistBlob(entries: entries, highScore1P: highScore1P, highScore2P: highScore2P, preferences: preferences)

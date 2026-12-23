@@ -2,11 +2,11 @@
 # Builds Exploding Fist.app (Swift) and packages it for a GitHub release:
 #   ~/Developer/Builds/ExplodingFist/dist/ExplodingFist-v<version>-macOS-arm64.dmg, .zip and SHA256SUMS-v<version>.txt
 # Both downloads hold the app and its PDF user guide, built here from docs/guide/.
-# Usage: ./package_release.sh 1.1
+# Usage: ./package_release.sh 1.2
 set -euo pipefail
 
 cd "$(dirname "$0")"
-VERSION="${1:-1.1}"
+VERSION="${1:-1.2}"
 NAME="ExplodingFist-v${VERSION}-macOS-arm64"
 BUILD_DIR="${EXPLODING_FIST_BUILD_DIR:-$HOME/Developer/Builds/ExplodingFist}"
 DIST="$BUILD_DIR/dist"

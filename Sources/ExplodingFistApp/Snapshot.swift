@@ -20,6 +20,7 @@ enum Snapshot {
         let input = InputManager()
         let store = HighScoreStore(loadFromDisk: false)
         store.preferences.controlScheme = .keyboard
+        store.preferences.displayMode = .nextGen2027
         let scene = GameScene(renderer: renderer, audio: audio, input: input, store: store)
 
         let points = FrameLayout.logical

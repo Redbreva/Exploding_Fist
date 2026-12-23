@@ -1,4 +1,4 @@
-# The Way of the Exploding Fist — macOS Remaster (`v1.1`)
+# The Way of the Exploding Fist — macOS Remaster (`v1.2`)
 
 A native Apple Silicon Swift + Metal recreation and hand-illustrated **Hi-Res Remaster** of Beam Software's 1985 martial arts classic **The Way of the Exploding Fist**, sharing a deterministic 50 Hz PAL combat simulation with instant runtime switching (`F12`) between **Hi-Res (`v1.0`)** and **Classic 1985 ZX Spectrum (`v0.5`)** modes.
 
@@ -13,7 +13,13 @@ A native Apple Silicon Swift + Metal recreation and hand-illustrated **Hi-Res Re
 
 ---
 
-## What's New in v1.1
+## What's New in v1.2
+
+- **The game starts in the 1985 ZX Spectrum picture the first time** you play, in place of Hi-Res. After that it starts in whichever you last chose with `F12`, as before; a choice you have already saved is kept.
+
+The game is unchanged.
+
+## What Was New in v1.1
 
 - **Losing the controller pauses the bout**, and a message says when it has reconnected. `Space` or `F1` carries on with the keyboard.
 - **Low-battery warning** for the controller.
@@ -74,7 +80,7 @@ See [CONTROLS.md](CONTROLS.md) for the complete 18-move keyboard and gamepad ref
 ./bundle_app.sh
 
 # Package release .dmg, .zip, SHA256SUMS, and PDF user guide
-./package_release.sh 1.1
+./package_release.sh 1.2
 ```
 
 CLI diagnostic flags supported by `ExplodingFistApp`:

@@ -33,6 +33,17 @@ final class ZXSpectrumGraphicsTests: XCTestCase {
         XCTAssertEqual(ZXSpectrumAssets.romFont.count, 96 * 8)
     }
 
+    /// Tests, traces and snapshots must never write over the player's own scores and settings.
+    func testStoreThatDoesNotLoadNeverSavesToThePlayersFile() throws {
+        let url = HighScoreStore.defaultURL()
+        let modified = { try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate] as? Date }
+        let before = modified()
+        let session = MatchSession(store: HighScoreStore(loadFromDisk: false))
+        _ = session.handleFunctionKey(12)
+        session.scoreStore.save()
+        XCTAssertEqual(modified(), before)
+    }
+
     func testRasterizerRendersAllModesWithoutCrash() {
         let session = MatchSession(store: HighScoreStore(loadFromDisk: false))
         let rast = ClassicRasterizer()
@@ -56,7 +67,6 @@ final class ZXSpectrumGraphicsTests: XCTestCase {
             XCTAssertEqual(rast.pixels.count, 256 * 192 * 4)
         }
 
-        _ = session.handleFunctionKey(12)
         XCTAssertEqual(session.displayMode, .classic1985)
         _ = session.handleFunctionKey(9)
         XCTAssertEqual(session.classicPalette, .spectrumMono)
@@ -82,6 +92,10 @@ final class ZXSpectrumGraphicsTests: XCTestCase {
         let sessionA = MatchSession(store: HighScoreStore(loadFromDisk: false))
         let sessionB = MatchSession(store: HighScoreStore(loadFromDisk: false))
 
+        // The first run starts in Classic; F12 switches to Hi-Res
+        XCTAssertEqual(sessionA.displayMode, .classic1985)
+        _ = sessionA.handleFunctionKey(12)
+        _ = sessionB.handleFunctionKey(12)
         XCTAssertEqual(sessionA.displayMode, .nextGen2027)
         XCTAssertTrue(sessionA.hiresFXEnabled)
 

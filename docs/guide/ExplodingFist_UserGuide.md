@@ -1,6 +1,6 @@
 ---
 title: The Way of the Exploding Fist
-subtitle: macOS Native Edition — Version 1.1
+subtitle: macOS Native Edition — Version 1.2
 cover: ../00_hires_title.png
 cover_alt: The Way of the Exploding Fist Hi-Res Title Screen
 palette: 5C1814 A83226 F8F3EA
@@ -88,7 +88,7 @@ The game runs in a fixed **4:3 picture** above the signature **12-key red BBC fu
 
 # Display, Audio & Saves
 
-- **Display Modes (F12):** Switch instantaneously between the **Colored-Pencil Hi-Res Remaster** (with full atmospheric effects toggle via **F9**) and the authentic **1985 ZX Spectrum** display (**ZX COLOR** / **ZX B&W** via **F9**).
+- **Display Modes (F12):** Switch instantaneously between the **Colored-Pencil Hi-Res Remaster** (with full atmospheric effects toggle via **F9**) and the authentic **1985 ZX Spectrum** display (**ZX COLOR** / **ZX B&W** via **F9**). The first time you play, the game starts in the 1985 ZX Spectrum picture; after that it starts in whichever you used last.
 - **Audio:** Orchestrated *Dance of the Yao People* (bamboo flute, guzheng, cello, taiko, and room reverb) plus stereo-panned strikes, *kiai* shouts, and temple gong (**F3** SFX, **F4** Music).
 - **Saved Progress & High Scores:** Top-10 Grand Master Hall of Fame and display preferences save automatically to `~/Library/Application Support/ExplodingFist/records.json`.
 
