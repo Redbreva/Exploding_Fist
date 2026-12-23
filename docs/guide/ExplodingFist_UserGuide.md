@@ -1,6 +1,6 @@
 ---
 title: The Way of the Exploding Fist
-subtitle: macOS Native Edition — Version 1.0
+subtitle: macOS Native Edition — Version 1.1
 cover: ../00_hires_title.png
 cover_alt: The Way of the Exploding Fist Hi-Res Title Screen
 palette: 5C1814 A83226 F8F3EA
@@ -84,7 +84,7 @@ The game runs in a fixed **4:3 picture** above the signature **12-key red BBC fu
 
 - **1-Player Keyboard:** Arrow keys or **W A S D** to move; **Space**, **F**, or **Left Shift** for **Fire**; **Q** or **E** for **180° Spin-Turn**. A responsive chord buffer aligns staggered diagonal + fire keypresses smoothly.
 - **2-Player Local Keyboard:** P1 uses **W A S D** (**Q E Z C** diagonals) + **Space** / **F** / **Left Shift**; P2 uses Arrow keys or **I J K L** + **Return** / **/** / **Right Shift**.
-- **Xbox & DualSense / DualShock Controllers:** Use the **Left Stick** or **D-Pad**, **A / Cross** or **R2 / RT** for Fire, and **B / Circle** or **L1 / LB** for 180° Spin-Turn, with tuned impact haptics. If a controller disconnects mid-bout, keyboard control remains available immediately.
+- **Xbox & DualSense / DualShock Controllers:** Use the **Left Stick** or **D-Pad**, **A / Cross** or **R2 / RT** for Fire, and **B / Circle** or **L1 / LB** for 180° Spin-Turn, with tuned impact haptics. If a controller disconnects mid-bout, the game pauses: reconnect it, or press **Space** or **F1** to carry on with the keyboard.
 
 # Display, Audio & Saves
 

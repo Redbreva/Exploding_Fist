@@ -20,7 +20,7 @@ if [[ ! -x "$BIN_PATH" ]]; then
 fi
 
 APP_NAME="Exploding Fist.app"
-VERSION="1.0.0"
+VERSION="1.1.0"
 BUILD_NUM="1"
 
 WORK="$(mktemp -d)"
