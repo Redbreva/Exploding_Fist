@@ -154,7 +154,7 @@ final class GameScene {
                 input.stopAllHaptics()
             } else if k == InputManager.K.space || k == InputManager.K.ret || k == InputManager.K.enter {
                 controllerSession.clearPauseBanner()
-                _ = session.toggleTitleStart()
+                if session.toggleTitleStart() { input.dropStartKeys() }
             }
         }
 

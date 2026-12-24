@@ -59,6 +59,11 @@ enum Snapshot {
         // 00: Hi-Res Title Attract screen
         scene.debugPump(p1: .neutral, seconds: 0.5)
         shoot("00_hires_title")
+        scene.pressKey(12)
+        shoot("08_classic_title")
+        scene.pressKey(12)
+        scene.debugPump(p1: .neutral, seconds: 10)
+        shoot("09_demo")
 
         // 01: BG 1 Great Buddha combat + Yin-Yangs + HUD
         scene.session.startNewGame()

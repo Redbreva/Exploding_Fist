@@ -38,10 +38,14 @@ public final class ClassicRasterizer {
         // (first 4.5s, then 4.5s every 18s) and live Spectrum DEMO combat.
         if s.phase == .titleAttract {
             let cycle = s.elapsedSeconds.truncatingRemainder(dividingBy: 18.0)
-            if cycle < 4.5 {
+            if cycle < 9 {
                 let scr = ZXSpectrumAssets.loadingScreen
+                // Up one character row: only sky is lost, and the bottom two rows hold the scores and the prompt.
                 bitmap = scr.bitmap
+                for line in 0..<184 { for c in 0..<32 { bitmap[line * 32 + c] = scr.bitmap[(line + 8) * 32 + c] } }
                 attributes = scr.attributes
+                for row in 0..<23 { for c in 0..<32 { attributes[row * 32 + c] = scr.attributes[(row + 1) * 32 + c] } }
+                drawTitleScores(s)
                 flushULA(mono: s.classicPalette == .spectrumMono)
                 return
             }
@@ -423,6 +427,16 @@ public final class ClassicRasterizer {
             if y < 192 && col >= 0 && col < 32 { bitmap[y * 32 + col] |= 0x28 }
             if y < 192 && right >= 0 && right < 32 { bitmap[y * 32 + right] |= 0x14 }
         }
+    }
+
+    /// The bottom two rows of the title picture: the best three scores and how to start.
+    private func drawTitleScores(_ s: RenderSnapshot) {
+        clearRectCells(col: 0, row: 22, width: 32, height: 2, attr: 0x47)
+        for (i, e) in s.highScores.prefix(3).enumerated() {
+            let name = e.name.padding(toLength: 6, withPad: " ", startingAt: 0)
+            printText("\(i + 1).\(name)" + String(format: "%6d", e.score), col: i == 1 ? 17 : 1, yPx: (i == 2 ? 23 : 22) * 8, attr: i == 0 ? 0x46 : 0x47)
+        }
+        printText("F1/SPACE: PLAY", col: 17, yPx: 23 * 8, attr: 0x45)
     }
 
     private func drawHighScoresScreen(_ s: RenderSnapshot) {

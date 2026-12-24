@@ -233,7 +233,7 @@ final class NextGen2027Renderer: GameRenderer {
     func renderPicture(snapshot s: RenderSnapshot, picturePx: SIMD4<Float>,
                        to target: MTLTexture, commandBuffer cb: MTLCommandBuffer,
                        encoder enc: MTLRenderCommandEncoder) {
-        let isTitleHero = (s.phase == .titleAttract) && (s.elapsedSeconds.truncatingRemainder(dividingBy: 18.0) < 4.5) && (s.overlay == .none)
+        let isTitleHero = (s.phase == .titleAttract) && (s.elapsedSeconds.truncatingRemainder(dividingBy: 18.0) < 9) && (s.overlay == .none)
         let stageIdx = max(0, min(2, s.stage.zxBackgroundIndex))
 
         // Update particles & strike impacts cleanly
@@ -718,9 +718,7 @@ final class NextGen2027Renderer: GameRenderer {
         drawYinYangRow(ctx, halfPoints: s.halfPoints[1], x: 782, yTop: 64)
 
         if s.phase == .titleAttract {
-            drawParchmentCard(ctx, rect: cgRect(x: 342, yTop: 88, w: 340, h: 32), radius: 8, alpha: 0.86)
-            drawText(ctx, s.isTwoPlayer ? "2P VERSUS — PRESS F1 OR SPACE" : "PRESS F1 OR SPACE TO PLAY",
-                     x: 342, yTop: 94, size: 14, color: crimson, align: .center, width: 340)
+            drawTitleHint(ctx, s: s, yTop: 100)
         }
 
         // Judge Callout Seal above the referee when judge announces decision
@@ -773,11 +771,18 @@ final class NextGen2027Renderer: GameRenderer {
         }
     }
 
-    private func drawTitleHint(_ ctx: CGContext, s: RenderSnapshot) {
-        drawParchmentCard(ctx, rect: cgRect(x: 312, yTop: 716, w: 400, h: 36), radius: 9, alpha: 0.90)
+    private func drawTitleHint(_ ctx: CGContext, s: RenderSnapshot, yTop: CGFloat = 690) {
+        drawParchmentCard(ctx, rect: cgRect(x: 192, yTop: yTop, w: 640, h: 64), radius: 9, alpha: 0.92)
         let crimson = NSColor(calibratedRed: 0.68, green: 0.12, blue: 0.10, alpha: 1)
+        let ink = NSColor(calibratedRed: 0.15, green: 0.10, blue: 0.08, alpha: 1)
         let label = s.isTwoPlayer ? "2P VERSUS — PRESS F1 OR SPACE TO FIGHT" : "PRESS F1 OR SPACE TO BEGIN TOURNAMENT"
-        drawText(ctx, label, x: 312, yTop: 724, size: 15, color: crimson, align: .center, width: 400)
+        drawText(ctx, label, x: 192, yTop: yTop + 7, size: 16, color: crimson, align: .center, width: 640)
+        // The best three scores, side by side to leave the picture clear
+        for (i, e) in s.highScores.prefix(3).enumerated() {
+            let x = 212 + CGFloat(i) * 206
+            drawText(ctx, "\(i + 1).  \(e.name)", x: x, yTop: yTop + 35, size: 15, color: ink, width: 120)
+            drawText(ctx, "\(e.score)", x: x + 98, yTop: yTop + 35, size: 15, color: ink, align: .right, width: 90)
+        }
     }
 
     private func drawCalloutBanner(_ ctx: CGContext, main: String, sub: String?) {

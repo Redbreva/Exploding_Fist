@@ -1,6 +1,6 @@
 ---
 title: The Way of the Exploding Fist
-subtitle: macOS Native Edition — Version 1.2
+subtitle: macOS Native Edition — Version 1.3
 cover: ../00_hires_title.png
 cover_alt: The Way of the Exploding Fist Hi-Res Title Screen
 palette: 5C1814 A83226 F8F3EA

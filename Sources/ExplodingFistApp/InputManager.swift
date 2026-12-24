@@ -37,9 +37,10 @@ final class InputManager {
     private var hapticEngines: [ObjectIdentifier: CHHapticEngine] = [:]
 
     func keyDown(_ keyCode: UInt16, characters: String?, isRepeat: Bool) {
-        if !isRepeat { pressed.append(keyCode) }
+        if isRepeat { return }   // a key still held is not a new press
+        pressed.append(keyCode)
         down.insert(keyCode)
-        if !isRepeat, let characters {
+        if let characters {
             for ch in characters { typedChars.append(ch) }
         }
     }
@@ -51,6 +52,9 @@ final class InputManager {
         leftShiftDown = flags.contains(.shift) && ((raw & 0x02) != 0 || (raw & 0x04) == 0)
         rightShiftDown = flags.contains(.shift) && ((raw & 0x04) != 0)
     }
+
+    /// Space or Return has just started the fight, and must be let go before it counts as an attack.
+    func dropStartKeys() { down.subtract([K.space, K.ret, K.enter]) }
 
     func clearAll() {
         down.removeAll()
