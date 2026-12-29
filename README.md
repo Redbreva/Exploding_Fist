@@ -1,6 +1,11 @@
-# The Way of the Exploding Fist — macOS Remaster (`v1.3`)
+# The Way of the Exploding Fist (for macOS and the web) — `v1.3`
 
-A native Apple Silicon Swift + Metal recreation and hand-illustrated **Hi-Res Remaster** of Beam Software's 1985 martial arts classic **The Way of the Exploding Fist**, sharing a deterministic 50 Hz PAL combat simulation with instant runtime switching (`F12`) between **Hi-Res (`v1.0`)** and **Classic 1985 ZX Spectrum (`v0.5`)** modes.
+There are two versions, made from the same source:
+
+- **macOS:** a native app. [Download it](https://github.com/Redbreva/Exploding_Fist/releases/latest) (Apple silicon), or build it yourself.
+- **Web:** the same game in a browser, on a Mac, Windows or Linux computer. You build it yourself: see [Web/README.md](Web/README.md).
+
+A Swift + Metal recreation and hand-illustrated **Hi-Res Remaster** of Beam Software's 1985 martial arts classic **The Way of the Exploding Fist**, sharing a deterministic 50 Hz PAL combat simulation with instant runtime switching (`F12`) between **Hi-Res (`v1.0`)** and **Classic 1985 ZX Spectrum (`v0.5`)** modes.
 
 [![macOS arm64](https://img.shields.io/badge/macOS-Apple%20Silicon-black?logo=apple)](https://github.com/Redbreva/Exploding_Fist)
 [![Swift 5.10 / Metal](https://img.shields.io/badge/Swift%205.10-Metal-orange)](#architecture)
